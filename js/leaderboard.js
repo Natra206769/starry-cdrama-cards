@@ -57,11 +57,11 @@ function buildActorRankingData(){
 
 function compareVietnamese(a,b){return String(a).localeCompare(String(b),"vi",{sensitivity:"base"});}
 function leaderboardRarityColor(rarity){
-  const colors={R:"#aab5c9",SR:"#72b6ff",SSR:"#c18aff",UR:"#ffca75",LR:"#ff5b6e",MR:"#35d399",SP:"#ff85d4"};
+  const colors={R:"#aab5c9",SR:"#72b6ff",SSR:"#c18aff",UR:"#ffca75",LR:"#ff5b6e",EX:"#35d399",SP:"#ff85d4"};
   return colors[String(rarity||"R").toUpperCase()]||colors.R;
 }
 function leaderboardAvatarSource(item){
-  const rarityOrder={SP:7,MR:6,LR:5,UR:4,SSR:3,SR:2,R:1};
+  const rarityOrder={SP:7,EX:6,LR:5,UR:4,SSR:3,SR:2,R:1};
   const card=[...(item.systemCards||item.cards||[])].sort((a,b)=>(rarityOrder[String(b.rarity||"R").toUpperCase()]||0)-(rarityOrder[String(a.rarity||"R").toUpperCase()]||0)||compareVietnamese(a.movie,b.movie))[0];
   return card?{src:card.photo||"",alt:"Ảnh đại diện thẻ của "+item.name,accent:leaderboardRarityColor(card.rarity),initials:card.initials||makeInitials(card.chinese,item.name),fallback:card.photoFallback||""}:{src:"",alt:"",accent:leaderboardRarityColor("R"),initials:makeInitials("",item.name),fallback:""};
 }
@@ -133,7 +133,7 @@ function renderLeaderboard(){
   const sorted=matches.slice(0,MAX_LEADERBOARD_ENTRIES);
   $("leaderboardActorCount").textContent=String(sorted.length);
   $("leaderboardCountLabel").textContent="diễn viên · top 100";
-  $("leaderboardRules").textContent="Điểm diễn viên: 1 phim = P; từ 2 phim = P/N + N×điểm cộng mỗi phim (1–2 phim: 0; 3–4: 0,5; 5–9: 0,75; từ 10: 1). P = tổng điểm thẻ, N = số phim. Điểm thẻ: R 3 · SR 5 · SSR 8 · UR 11 · LR 15 · MR 20 · SP 20. Sau công thức điểm diễn viên, mỗi thẻ SP được cộng thêm 2 điểm thưởng.";
+  $("leaderboardRules").textContent="Điểm diễn viên: 1 phim = P; từ 2 phim = P/N + N×điểm cộng mỗi phim (1–2 phim: 0; 3–4: 0,5; 5–9: 0,75; từ 10: 1). P = tổng điểm thẻ, N = số phim. Điểm thẻ: R 3 · SR 5 · SSR 8 · UR 11 · LR 15 · EX 20 · SP 20. Sau công thức điểm diễn viên, mỗi thẻ SP được cộng thêm 2 điểm thưởng.";
   empty.hidden=sorted.length>0;
   if(!sorted.length){
     $("leaderboardEmptyTitle").textContent=query?"Không tìm thấy kết quả phù hợp":"Chưa có dữ liệu diễn viên để tính điểm";

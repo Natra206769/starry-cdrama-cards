@@ -265,7 +265,7 @@ $("upgradeLevelBtn")?.addEventListener("click",()=>{
   card.style.setProperty("--rarity",info.color);card.style.setProperty("--art1",info.art[0]);card.style.setProperty("--art2",info.art[1]);card.style.setProperty("--accent",info.art[2]);
   art.style.setProperty("--art1",info.art[0]);art.style.setProperty("--art2",info.art[1]);art.style.setProperty("--accent",info.art[2]);
   if(tierLabel)tierLabel.textContent=tier+" · "+info.shortLabel.toLocaleUpperCase("vi-VN");
-  if(cardName)cardName.textContent=tier==="SP"?"Ngôi Sao Đặc Biệt":tier==="MR"?"Thẻ Thần Thoại":tier==="LR"?"Thẻ Ruby":tier==="UR"?"Thẻ Huyền Thoại":"Thẻ "+tier+" xem thử";
+  if(cardName)cardName.textContent=tier==="SP"?"Ngôi Sao Đặc Biệt":tier==="EX"?"Thẻ Thần Thoại":tier==="LR"?"Thẻ Ruby":tier==="UR"?"Thẻ Huyền Thoại":"Thẻ "+tier+" xem thử";
   if(badge)badge.textContent="★ 1/5";stage.dataset.labRarity=tier;stage.dataset.labPhase="idle";stage.dataset.labStars="1";
  }
  function showCardImmediately(tier){

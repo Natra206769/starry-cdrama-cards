@@ -2,23 +2,23 @@ STARRY C-DRAMA CARDS — V12.0.0
 Thư viện sưu tầm thẻ diễn viên C-Drama, chạy trên GitHub Pages và cài được như PWA.
 
 TÍNH NĂNG
-- Mở 1 hoặc 3 thẻ thuộc sáu bậc thường R / SR / SSR / UR / LR / MR; SP là cấp đặc biệt riêng, không nằm trong lượt rút thường. N cũ tự chuyển thành R.
+- Mở 1 hoặc 3 thẻ thuộc sáu bậc thường R / SR / SSR / UR / LR / EX; SP là cấp đặc biệt riêng, không nằm trong lượt rút thường. N cũ tự chuyển thành R.
 - Bảo hiểm thẻ hiếm: sau 10 lượt liên tiếp không ra SSR trở lên, xác suất tăng dần; lượt thứ 20 liên tiếp được bảo đảm thẻ hiếm nếu kho có thẻ phù hợp.
 - Một lượt mở tự động mỗi 60 phút; có thể tích lũy lượt, và hoàn thành đủ thẻ của một phim được thưởng thêm 15 lượt.
 - Bộ sưu tập có hai chế độ: Thư viện của tôi và Khám phá kho thẻ; công cụ tìm kiếm là thanh tìm kiếm duy nhất.
 - Hồ sơ phim và diễn viên được tổng hợp trực tiếp từ các thẻ trong kho; xem các phiên bản thẻ còn thiếu và mối liên kết bạn diễn.
 - Yêu thích thẻ, nâng sao 1★–5★; giới hạn level theo sao: 1★ Lv.10, 2★ Lv.20, 3★ Lv.30, 4★ Lv.40, 5★ Lv.50.
 - Top 3 có hiệu ứng riêng; nhóm 4–10 được nhấn mạnh; tối đa 100 diễn viên.
-- Điểm thẻ: R 3 · SR 5 · SSR 8 · UR 11 · LR 15 · MR 20. SP cố định 20 điểm; sau khi tính xong công thức điểm diễn viên, cộng thêm 2 điểm cho mỗi thẻ SP.
+- Điểm thẻ: R 3 · SR 5 · SSR 8 · UR 11 · LR 15 · EX 20. SP cố định 20 điểm; sau khi tính xong công thức điểm diễn viên, cộng thêm 2 điểm cho mỗi thẻ SP.
 - Quản lý thẻ mẫu/thẻ tự thêm; nhập hàng loạt CSV/TSV hoặc dán bảng với xem trước, xác thực và bỏ qua thẻ trùng mặc định.
 - Sao lưu/khôi phục JSON V5; tùy chỉnh bảng màu, mật độ hiển thị; hỗ trợ bàn phím và giảm chuyển động.
 - Không còn giao diện Kệ phim, Quản lý dữ liệu phim hoặc trường mô tả riêng cho từng nhân vật.
 
 ĐỘ HIẾM & CHUYỂN ĐỔI DỮ LIỆU
-- Thứ tự bậc thường: R → SR → SSR → UR → LR → MR. SP là nhánh đặc biệt độc lập.
-- Thẻ cũ được chuyển một lần: SSR+ → UR, UR → LR, SP → MR. Tiến độ sở hữu, số bản sao, yêu thích, level/sao và ảnh được giữ nguyên.
+- Thứ tự bậc thường: R → SR → SSR → UR → LR → EX. SP là nhánh đặc biệt độc lập.
+- Thẻ cũ được chuyển một lần: SSR+ → UR, UR → LR, SP/MR → EX. Tiến độ sở hữu, số bản sao, yêu thích, level/sao và ảnh được giữ nguyên.
 - SP mới được giữ là SP; việc chuyển dữ liệu cũ được đánh dấu phiên bản để không áp dụng lại ở những lần tải sau.
-- LR dùng khung đỏ ruby; UR giữ màu vàng chủ đạo; MR dùng màu xanh lục emerald.
+- LR dùng khung đỏ ruby; UR giữ màu vàng chủ đạo; EX dùng màu xanh lục emerald.
 
 MÃ NGUỒN
 - index.html: giao diện và bố cục.
@@ -42,6 +42,12 @@ DỮ LIỆU & AN TOÀN
 
 PHÁT HÀNH
 Triển khai index.html, css/, js/ đang được sử dụng, data/, service-worker.js, manifest.webmanifest, favicon và icons/ lên GitHub Pages.
+
+V12.2.0 — Đổi tên MR thành EX
+- Đổi mã bậc MR thành EX trên giao diện, mở thẻ, bộ sưu tập, nâng cấp, nhập CSV và bảng xếp hạng.
+- Giữ nguyên màu emerald, điểm 20, EXP, tỉ lệ rút và hiệu ứng của bậc thẻ.
+- Tự động chuyển thẻ MR cũ sang EX; giữ SP là cấp đặc biệt và bảo toàn dữ liệu người chơi.
+- Cache service worker tăng lên v58.
 
 V12.1.0 — Chuyển MR sang bảng màu xanh lục
 - MR chuyển sang xanh lục emerald để tách biệt rõ với SR xanh dương; cập nhật khung thẻ, hiệu ứng mở thẻ, bảng xếp hạng và màu nghệ thuật.

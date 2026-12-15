@@ -283,7 +283,7 @@
 @media(prefers-reduced-motion:reduce){.stage.opening-rarity-ssr::before,.stage.opening-rarity-ssr::after,.stage.opening-rarity-ssr .card-back,.stage.opening-rarity-ssr .back-seal,.stage.opening-rarity-ssr-plus::before,.stage.opening-rarity-ssr-plus::after,.stage.opening-rarity-ssr-plus .card-back,.stage.opening-rarity-ssr-plus .back-seal{animation:none!important}}
 
 
-/* V11.9 — UR amethyst, LR ruby and MR silver visual identities. */
+/* V11.9 — UR amethyst, LR ruby and legacy EX silver visual identity. */
 .character-card.rarity-ur .rarity-overlay::before,.batch-card.rarity-ur::before,.detail-visual.rarity-ur::before{border:2px double #e3ceff;outline:1px solid #bd8cff;outline-offset:3px;box-shadow:inset 0 0 24px #bd8cff66,0 0 20px #bd8cffaa}
 .mini-card.rarity-ur{border-color:#bd8cff;background-image:radial-gradient(ellipse at 50% 0%,#bd8cff33,transparent 72%),linear-gradient(150deg,var(--art1,#292f46),#111522 75%)}
 .character-card.rarity-ur{border-color:#d8baff!important;box-shadow:inset 0 0 28px #bd8cff30,0 0 18px #bd8cff77,0 12px 35px #0008!important}
@@ -317,7 +317,7 @@
 @media(prefers-reduced-motion:reduce){.character-card.rarity-lr .rarity-overlay::after,.character-card.rarity-ex .rarity-overlay::after,.stage.opening-rarity-ur::before,.stage.opening-rarity-lr::before,.stage.opening-rarity-ex::before{animation:none!important}}
 
 
-/* V12.0 — restore UR's gold identity and give MR a clear blue identity. */
+/* V12.0 — restore UR's gold identity and preserve the earlier EX blue palette. */
 :root {}
 .character-card.rarity-ur{--rarity:#ffca75!important;border-color:#ffdf9a!important;box-shadow:inset 0 0 26px #ffca7530,0 0 21px #ffca7588,0 12px 35px #0008!important}
 .character-card.rarity-ur .rarity-overlay::before,.batch-card.rarity-ur::before,.detail-visual.rarity-ur::before,.spotlight-art.rarity-ur::before{border:2px solid #ffe4a6!important;outline:1px solid #ffca75aa!important;outline-offset:3px;box-shadow:inset 0 0 25px #ffca7555,0 0 22px #ffca75bb!important}
@@ -343,7 +343,7 @@
 .stage.opening-rarity-ex .back-seal{color:#fff!important;text-shadow:0 0 16px #fff,0 0 38px #4b9dff,0 0 70px #2584ff!important}
 
 
-/* V12.1 — MR emerald green identity, clearly separated from SR blue. */
+/* V12.1 — EX emerald green identity, clearly separated from SR blue. */
 .character-card.rarity-ex{--rarity:#35d399!important;border-color:#a7f3d0!important;box-shadow:inset 0 0 32px #35d39935,0 0 24px #35d39999,0 12px 35px #0008!important}
 .character-card.rarity-ex .rarity-overlay::before,.batch-card.rarity-ex::before,.detail-visual.rarity-ex::before,.spotlight-art.rarity-ex::before{border:2px double #d1fae5!important;outline:1px solid #35d399!important;outline-offset:3px;box-shadow:inset 0 0 28px #35d39977,0 0 24px #35d399cc!important}
 .character-card.rarity-ex .rarity-overlay::after{background-image:radial-gradient(circle at 16% 18%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 77% 32%,#a7f3d0 0 1.5px,transparent 2.5px),radial-gradient(circle at 42% 78%,#35d399 0 1px,transparent 2px),linear-gradient(125deg,transparent 35%,#fff9 49%,transparent 62%)!important}

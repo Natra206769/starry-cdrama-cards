@@ -7,7 +7,7 @@ function normalizeStoredRarity(card){if(card&&typeof card==="object"&&String(car
 function migrateLegacyRarity(card){
   if(!card||typeof card!=="object")return card;
   const oldRarity=String(card.rarity||"").toUpperCase();
-  const migrated={ "SSR+":"UR", UR:"LR", SP:"MR" }[oldRarity];
+  const migrated={ "SSR+":"UR", UR:"LR", SP:"EX", MR:"EX" }[oldRarity];
   if(migrated)card.rarity=migrated;
   return normalizeStoredRarity(card);
 }

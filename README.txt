@@ -16,7 +16,7 @@ TÍNH NĂNG
 
 ĐỘ HIẾM & CHUYỂN ĐỔI DỮ LIỆU
 - Thứ tự bậc thường: R → SR → SSR → UR → LR → EX. SP là nhánh đặc biệt độc lập.
-- Thẻ cũ được chuyển một lần: SSR+ → UR, UR → LR, SP/MR → EX. Tiến độ sở hữu, số bản sao, yêu thích, level/sao và ảnh được giữ nguyên.
+- Thẻ cũ được chuyển một lần: SSR+ → UR, UR → LR, MR cũ → EX; SP hiện tại vẫn giữ nguyên. Tiến độ sở hữu, số bản sao, yêu thích, level/sao và ảnh được giữ nguyên.
 - SP mới được giữ là SP; việc chuyển dữ liệu cũ được đánh dấu phiên bản để không áp dụng lại ở những lần tải sau.
 - LR dùng khung đỏ ruby; UR giữ màu vàng chủ đạo; EX dùng màu xanh lục emerald.
 

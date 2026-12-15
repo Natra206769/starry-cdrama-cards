@@ -4,10 +4,13 @@
 
 // IndexedDB stores custom cards, modified built-in cards, visibility and deleted built-ins.
 function normalizeStoredRarity(card){if(card&&typeof card==="object"&&String(card.rarity||"").toUpperCase()==="N")card.rarity="R";return card;}
-function migrateLegacyRarity(card){
+function migrateLegacyRarity(card,fromSchemaVersion=0){
   if(!card||typeof card!=="object")return card;
   const oldRarity=String(card.rarity||"").toUpperCase();
-  const migrated={ "SSR+":"UR", UR:"LR", SP:"EX", MR:"EX" }[oldRarity];
+  // Schema 0/1 used the older tier mapping. Schema 2 already has SP as a
+  // separate tier, so only MR needs renaming when upgrading schema 2 to 3.
+  const legacyMap=fromSchemaVersion<2?{"SSR+":"UR",UR:"LR",SP:"EX",MR:"EX"}:{MR:"EX"};
+  const migrated=legacyMap[oldRarity];
   if(migrated)card.rarity=migrated;
   return normalizeStoredRarity(card);
 }
@@ -24,10 +27,11 @@ async function dbGet(key){const database=await openDatabase();return new Promise
 async function dbPut(key,value){const database=await openDatabase();return new Promise((resolve,reject)=>{const tx=database.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(value,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error("Không thể lưu dữ liệu"));tx.onabort=()=>reject(tx.error||new Error("Đã hủy lưu dữ liệu"));});}
 function normalizeManagerData(saved){
   const raw=saved&&typeof saved==="object"?saved:{};
-  const needsRarityMigration=Number(raw.raritySchemaVersion||0)<RARITY_SCHEMA_VERSION;
+  const fromRaritySchemaVersion=Number(raw.raritySchemaVersion||0);
+  const needsRarityMigration=fromRaritySchemaVersion<RARITY_SCHEMA_VERSION;
   const normalizeManagedCard=card=>{
     const clean=normalizeSavedNameFields({...card});
-    if(needsRarityMigration)migrateLegacyRarity(clean);
+    if(needsRarityMigration)migrateLegacyRarity(clean,fromRaritySchemaVersion);
     else normalizeStoredRarity(clean);
     delete clean.costume;delete clean.quote;
     return clean;

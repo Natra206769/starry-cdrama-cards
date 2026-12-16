@@ -3,7 +3,7 @@ Thư viện sưu tầm thẻ diễn viên C-Drama, chạy trên GitHub Pages và
 
 TÍNH NĂNG
 - Mở 1 hoặc 3 thẻ ngẫu nhiên thuộc sáu bậc thường R / SR / SSR / UR / LR / EX; SP là cấp đặc biệt riêng, không nằm trong lượt rút thường. N cũ tự chuyển thành R.
-- Quay theo phim: đổi 5 bản sao trùng lấy 1 vé phim; chọn phim để quay trong danh sách thẻ của phim đó. Mỗi thẻ vẫn giữ lại ít nhất 1 bản.
+- Quay theo phim: mỗi 5 bản sao trùng đổi được 1 vé; có thể chọn nhiều nhóm 5 để đổi cùng lúc. Danh sách bản sao được xếp theo số lượng có thể đổi giảm dần; chọn phim để quay trong danh sách thẻ của phim đó. Mỗi thẻ vẫn giữ lại ít nhất 1 bản.
 - Bảo hiểm thẻ hiếm: sau 10 lượt liên tiếp không ra SSR trở lên, xác suất tăng dần; lượt thứ 20 liên tiếp được bảo đảm thẻ hiếm nếu kho có thẻ phù hợp.
 - Nhận 3 vé quay ngẫu nhiên mỗi giờ, có thể tích lũy không giới hạn; hoàn thành đủ thẻ của một phim được thưởng thêm 15 vé ngẫu nhiên.
 - Bộ sưu tập có hai chế độ: Thư viện của tôi và Khám phá kho thẻ; công cụ tìm kiếm là thanh tìm kiếm duy nhất.

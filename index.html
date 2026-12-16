@@ -105,7 +105,7 @@
             <div><p class="targeted-summon-kicker">MOVIE-FOCUSED SUMMON</p><h3 id="targetedSummonTitle">Sưu tầm theo <em>phim yêu thích</em></h3></div>
             <span class="targeted-ticket-count" id="movieTicketCount">Vé quay theo phim: 0</span>
           </div>
-          <p class="targeted-summon-description">Đổi 5 bản sao trùng để nhận 1 vé. Vé này chỉ dùng cho phim bạn chọn; mỗi thẻ vẫn giữ lại ít nhất 1 bản.</p>
+          <p class="targeted-summon-description">Mỗi 5 bản sao trùng đổi được 1 vé quay theo phim. Bạn có thể đổi nhiều nhóm 5 cùng lúc; mỗi thẻ vẫn giữ lại ít nhất 1 bản.</p>
           <label class="targeted-movie-label" for="targetMovieSelect">Phim muốn quay</label>
           <div class="targeted-summon-controls">
             <select id="targetMovieSelect"><option value="">Đang tải danh sách phim…</option></select>
@@ -113,7 +113,7 @@
           </div>
           <div class="targeted-summon-footer">
             <span id="exchangeableCardCount">Bản sao trùng có thể đổi: 0 / 5</span>
-            <button class="outline-btn exchange-open-btn" id="openExchangeDialogBtn" type="button" disabled>Đổi 5 bản sao lấy vé</button>
+            <button class="outline-btn exchange-open-btn" id="openExchangeDialogBtn" type="button" disabled>Đổi bản sao lấy vé</button>
           </div>
         </section>
         <button class="text-btn" id="againBtn" hidden>↻ Mở thêm một thẻ</button>
@@ -405,15 +405,15 @@
   <dialog class="exchange-dialog" id="exchangeCardsDialog" aria-labelledby="exchangeDialogTitle">
     <div class="exchange-dialog-shell">
       <header class="exchange-dialog-header">
-        <div><p class="targeted-summon-kicker">EXCHANGE · MOVIE TICKET</p><h2 id="exchangeDialogTitle">Đổi 5 bản sao trùng lấy <em>1 vé phim</em></h2></div>
+        <div><p class="targeted-summon-kicker">EXCHANGE · MOVIE TICKET</p><h2 id="exchangeDialogTitle">Đổi bản sao trùng lấy <em>vé phim</em></h2></div>
         <button class="detail-close exchange-close-btn" id="exchangeCloseBtn" type="button" aria-label="Đóng cửa sổ đổi thẻ">✕</button>
       </header>
-      <p class="exchange-dialog-note">Chọn đúng 5 bản sao trùng trong kho. Mỗi thẻ được chọn vẫn sẽ giữ lại ít nhất 1 bản gốc.</p>
+      <p class="exchange-dialog-note">Chọn tổng số bản sao theo bội số 5 (5, 10, 15…). Mỗi 5 bản sao đổi được 1 vé quay theo phim. Mỗi thẻ vẫn giữ lại ít nhất 1 bản gốc.</p>
       <label class="exchange-search-wrap" for="exchangeSearch"><span aria-hidden="true">⌕</span><input id="exchangeSearch" type="search" placeholder="Tìm diễn viên hoặc phim…" autocomplete="off" /></label>
       <div class="exchange-card-list" id="exchangeCardList" aria-label="Các bản sao thẻ có thể đổi"></div>
       <footer class="exchange-dialog-footer">
-        <div><strong id="exchangeSelectedCount">0/5 bản sao trùng đã chọn</strong><small id="exchangeSelectedHint">Cần chọn 5 bản sao trùng để đổi vé.</small></div>
-        <button class="primary-btn" id="exchangeConfirmBtn" type="button" disabled>Đổi lấy 1 vé phim</button>
+        <div><strong id="exchangeSelectedCount">0 bản sao trùng đã chọn</strong><small id="exchangeSelectedHint">Cần chọn ít nhất 5 bản sao và tổng phải chia hết cho 5.</small></div>
+        <button class="primary-btn" id="exchangeConfirmBtn" type="button" disabled>Chọn đủ bội số 5</button>
       </footer>
     </div>
   </dialog>

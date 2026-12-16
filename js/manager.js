@@ -1,6 +1,7 @@
-/* manager.js — Quản lý thẻ: form thêm/sửa, gợi ý tên, ảnh, xóa, sao lưu/khôi phục JSON
-
-*/
+/* manager.js — Quản lý thẻ, gợi ý tên, ảnh, sao lưu/khôi phục JSON. */
+let managerListRendered=false;
+let managerSearchTimer=0;
+let autocompleteEntriesCache=new Map();
 
 function buildPreview(photo,label){
   const preview=$("photoPreview");preview.innerHTML="";
@@ -31,17 +32,37 @@ function editCharacter(id){
   $("formTitle").textContent="Sửa thẻ: "+card.name;$("saveCharacterBtn").textContent="Lưu thay đổi";$("imageRequiredLabel").textContent="(để trống nếu giữ ảnh hiện tại)";$("photoStatus").textContent=card.photo?"Đang dùng ảnh của thẻ này. Chọn ảnh mới nếu muốn thay.":"Chưa có ảnh; bạn có thể thêm ở đây.";
   buildPreview(card.photo,card.name);$("characterForm").hidden=false;$("managerToggle").textContent="✎ Đang sửa thẻ";$("characterForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function renderManagerList(){
-  const list=$("managerList");if(!list)return;list.innerHTML="";
-  const entries=baseCharacters.filter(base=>!managerData.deleted.includes(base.id)).map(base=>({...normalizeCard({...base,...(managerData.overrides[base.id]||{})},base),_builtIn:true,_hidden:managerData.hidden.includes(base.id)})).concat(managerData.custom.map(card=>({...normalizeCard(card),_builtIn:false,_hidden:false})));
-  const search=normalizedSearchKey($("managerSearch")?.value||"");
-  const visibleEntries=entries.filter(card=>normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.style,card.rarity].filter(Boolean).join(" ")).includes(search));
+function applyManagerSearch(){
+  const list=$("managerList");if(!list)return;
+  const query=normalizedSearchKey($("managerSearch")?.value||"");
+  let visible=0;
+  for(const row of list.querySelectorAll(".manager-item")){
+    const matches=!query||String(row.dataset.search||"").includes(query);
+    row.hidden=!matches;
+    if(matches)visible++;
+  }
+  const empty=list.querySelector(".manager-search-empty");
+  if(empty)empty.hidden=visible>0;
+}
+function renderManagerList(forceRebuild=false){
+  const list=$("managerList");if(!list)return;
+  if(!forceRebuild&&managerListRendered){applyManagerSearch();return;}
+  autocompleteEntriesCache.clear();
+  const entries=baseCharacters
+    .filter(base=>!managerData.deleted.includes(base.id))
+    .map(base=>({...normalizeCard({...base,...(managerData.overrides[base.id]||{})},base),_builtIn:true,_hidden:managerData.hidden.includes(base.id)}))
+    .concat(managerData.custom.map(card=>({...normalizeCard(card),_builtIn:false,_hidden:false})));
   $("managerCount").textContent=entries.filter(card=>!card._hidden).length+" thẻ đang dùng · "+entries.length+" hồ sơ";
-  if(!visibleEntries.length){const empty=document.createElement("p");empty.className="manager-empty";empty.textContent="Không tìm thấy thẻ phù hợp.";list.appendChild(empty);return;}
-  visibleEntries.forEach(card=>{
-    const row=document.createElement("article");row.className="manager-item"+(card._hidden?" is-hidden":"");
+  const fragment=document.createDocumentFragment();
+  for(const card of entries){
+    const row=document.createElement("article");
+    row.className="manager-item"+(card._hidden?" is-hidden":"");
+    row.dataset.search=normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.style,card.rarity].filter(Boolean).join(" "));
     const thumb=document.createElement("div");thumb.className="manager-thumb";
-    if(card.photo){const img=document.createElement("img");img.src=card.photo;img.alt="";img.loading="lazy";img.onerror=()=>{img.remove();thumb.textContent=card.initials||"✦";};thumb.appendChild(img);}else thumb.textContent=card.initials||"✦";
+    if(card.photo){
+      const img=document.createElement("img");img.src=card.photo;img.alt="";img.loading="lazy";
+      img.onerror=()=>{img.remove();thumb.textContent=card.initials||"✦";};thumb.appendChild(img);
+    }else thumb.textContent=card.initials||"✦";
     const detail=document.createElement("div");detail.className="manager-item-detail";
     const title=document.createElement("strong");title.textContent=card.name;
     const meta=document.createElement("small");meta.textContent=[card.movie,card.role,card.chinese,card.rarity,displayStyleLabel(card.style)].filter(Boolean).join(" · ");
@@ -50,8 +71,11 @@ function renderManagerList(){
     const edit=document.createElement("button");edit.className="outline-btn compact-btn";edit.type="button";edit.textContent="Sửa";edit.addEventListener("click",()=>editCharacter(card.id));actions.appendChild(edit);
     const toggle=document.createElement("button");toggle.className="outline-btn compact-btn";toggle.type="button";toggle.textContent=card._hidden?"Hiện":"Ẩn";toggle.addEventListener("click",()=>toggleCharacterVisibility(card.id));actions.appendChild(toggle);
     const del=document.createElement("button");del.className="outline-btn compact-btn danger-btn";del.type="button";del.textContent="Xóa hẳn";del.title="Xóa thẻ khỏi trò chơi và bộ sưu tập";del.addEventListener("click",()=>deleteCharacter(card.id));actions.appendChild(del);
-    row.append(thumb,detail,actions);list.appendChild(row);
-  });
+    row.append(thumb,detail,actions);fragment.appendChild(row);
+  }
+  const empty=document.createElement("p");empty.className="manager-empty manager-search-empty";
+  empty.textContent="Không tìm thấy thẻ phù hợp.";fragment.appendChild(empty);
+  list.replaceChildren(fragment);managerListRendered=true;applyManagerSearch();
 }
 async function toggleCharacterVisibility(id){
   const wasHidden=managerData.hidden.includes(id);const previous=JSON.parse(JSON.stringify(managerData));
@@ -93,21 +117,28 @@ function fileToCompressedDataUrl(file){
 $("managerToggle").addEventListener("click",()=>{if($("characterForm").hidden)startAddCharacter();else clearCharacterForm();});
 $("cancelEditBtn").addEventListener("click",clearCharacterForm);
 $("clearFormBtn").addEventListener("click",()=>{if(editingId)editCharacter(editingId);else clearCharacterForm();});
-$("managerSearch").addEventListener("input",renderManagerList);
+$("managerSearch").addEventListener("input",()=>{
+  window.clearTimeout(managerSearchTimer);
+  managerSearchTimer=window.setTimeout(()=>window.requestAnimationFrame(applyManagerSearch),90);
+});
 const AUTOCOMPLETE_CONFIG={
   fieldName:{suggestionId:"fieldNameSuggestions",noteId:"fieldNameSuggestionNote",label:"diễn viên",value:card=>card.name,meta:card=>[card.movie,card.role].filter(Boolean).join(" · ")},
   fieldMovie:{suggestionId:"fieldMovieSuggestions",noteId:"fieldMovieSuggestionNote",label:"phim / bộ sưu tập",value:card=>card.movie,meta:card=>card.name+(card.role?" · "+card.role:"")},
   fieldRole:{suggestionId:"fieldRoleSuggestions",noteId:"fieldRoleSuggestionNote",label:"vai diễn",value:card=>card.role,meta:card=>card.name+" · "+card.movie}
 };
 function getAutocompleteEntries(fieldId){
+  const cached=autocompleteEntriesCache.get(fieldId);
+  if(cached)return cached;
   const config=AUTOCOMPLETE_CONFIG[fieldId],entries=new Map();
   for(const card of characters){
     const value=String(config.value(card)||"").trim();if(!value)continue;
-    const key=normalizedSearchKey(value);if(!key)return;
-    if(!entries.has(key))entries.set(key,{value,count:0,meta:config.meta(card),card});
+    const key=normalizedSearchKey(value);if(!key)continue;
+    if(!entries.has(key))entries.set(key,{value,count:0,meta:config.meta(card),card,key});
     const entry=entries.get(key);entry.count+=1;if(!entry.meta)entry.meta=config.meta(card);
   }
-  return [...entries.values()].sort((a,b)=>a.value.localeCompare(b.value,"vi"));
+  const result=[...entries.values()].sort((a,b)=>a.value.localeCompare(b.value,"vi"));
+  autocompleteEntriesCache.set(fieldId,result);
+  return result;
 }
 function closeAutocomplete(fieldId){
   const config=AUTOCOMPLETE_CONFIG[fieldId];if(!config)return;
@@ -117,9 +148,8 @@ function renderAutocomplete(fieldId){
   const config=AUTOCOMPLETE_CONFIG[fieldId],input=$(fieldId),list=$(config.suggestionId),note=$(config.noteId),query=normalizedSearchKey(input.value);
   list.replaceChildren();note.textContent="";note.classList.remove("has-match");
   if(!query){closeAutocomplete(fieldId);return;}
-  const entries=getAutocompleteEntries(fieldId),exact=entries.find(entry=>normalizedSearchKey(entry.value)===query);
-  const matches=entries.map(entry=>({...entry,key:normalizedSearchKey(entry.value)}))
-    .filter(entry=>entry.key.includes(query))
+  const entries=getAutocompleteEntries(fieldId),exact=entries.find(entry=>entry.key===query);
+  const matches=entries.filter(entry=>entry.key.includes(query))
     .sort((a,b)=>(a.key.startsWith(query)?0:1)-(b.key.startsWith(query)?0:1)||a.value.localeCompare(b.value,"vi"))
     .slice(0,6);
   if(exact){
@@ -220,7 +250,7 @@ function summarizeBackupForRestore(backup){
     duplicateEntries:duplicateEntries.size,staleOwned};
 }
 $("exportBtn").addEventListener("click",()=>{
-  const backup={app:"Starry C-Drama Cards",version:5,createdAt:new Date().toISOString(),managerData,state,uiPreferences};
+  const backup={app:"Starry C-Drama Cards",version:5,createdAt:new Date().toISOString(),managerData,state,uiPreferences,ticketState};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="starry-cbiz-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Đã tạo bản sao lưu JSON V5.");
 });
 $("importBtn").addEventListener("click",()=>$("importFile").click());
@@ -251,8 +281,9 @@ $("importFile").addEventListener("change",async event=>{
     const previous=JSON.parse(JSON.stringify(managerData));managerData=normalizeManagerData(backup.managerData);
     if(await persistManagerData()){
       const rawOwned=backup.state.owned&&typeof backup.state.owned==="object"&&!Array.isArray(backup.state.owned)?backup.state.owned:{};
-      state={owned:rawOwned,favorites:Array.isArray(backup.state.favorites)?backup.state.favorites:[],cardProgress:backup.state.cardProgress&&typeof backup.state.cardProgress==="object"&&!Array.isArray(backup.state.cardProgress)?backup.state.cardProgress:{}};
+      state={owned:rawOwned,favorites:Array.isArray(backup.state.favorites)?backup.state.favorites:[],cardProgress:normalizeCardProgress(backup.state.cardProgress)};
       saveState();
+      if(backup.ticketState&&typeof restoreTicketState==="function")restoreTicketState(backup.ticketState);
       if(backup.uiPreferences&&typeof backup.uiPreferences==="object"){
         uiPreferences=normalizeUiPreferences(backup.uiPreferences);persistUiPreferences();applyUiPreferencesToPage();
       }

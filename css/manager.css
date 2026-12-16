@@ -157,3 +157,5 @@
 
 /* Keep autocomplete suggestions while removing their duplicate explanatory note. */
 .field-suggestion-note{display:none!important;}
+
+.manager-item[hidden],.manager-search-empty[hidden]{display:none!important}

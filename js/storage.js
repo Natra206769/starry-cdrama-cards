@@ -76,7 +76,7 @@ function rebuildCharacters(){
   for(const id of Object.keys(state.owned)){if(!activeIds.has(id)){delete state.owned[id];changed=true;}}
   const favoriteCount=state.favorites.length;state.favorites=state.favorites.filter(id=>activeIds.has(id));if(state.favorites.length!==favoriteCount)changed=true;
   if(changed)saveState();
-  renderCollection();updateStats();renderManagerList();renderRarityOdds();
+  renderCollection();updateStats();renderManagerList(true);renderTargetMovieOptions();renderRarityOdds();
   for(const fieldId of Object.keys(AUTOCOMPLETE_CONFIG||{})){if($(fieldId)&&$(fieldId).value.trim())renderAutocomplete(fieldId);}
 }
 function getAnyCharacter(id){

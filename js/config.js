@@ -1,5 +1,5 @@
 /* config.js — MỌI SỐ LIỆU CÂN BẰNG GAME NẰM Ở ĐÂY
-   Chỉnh tỉ lệ, số phôi, EXP, điểm xếp hạng, thời gian hiệu ứng tại đây rồi tải lại trang.
+   Chỉnh tỉ lệ quay, quy tắc nâng sao, điểm xếp hạng và thời gian hiệu ứng tại đây rồi tải lại trang.
    Chữ hướng dẫn trên giao diện (tỉ lệ hiện tại, quy tắc nâng sao) tự đọc lại từ các giá trị này.
    Tệp này phải được nạp ĐẦU TIÊN (xem thứ tự thẻ <script> trong index.html).
 */
@@ -36,12 +36,6 @@ const starUpgradeRules = {
   3:{rate:40,cost:4,next:4},
   4:{rate:25,cost:6,next:5}
 };
-const levelExpByRarity = {R:20,SR:40,SSR:80,UR:100,LR:150,EX:250,SP:250};
-// Giữ nguyên EXP các cấp Lv.1–10; từ Lv.10 trở đi tăng thêm 50 EXP cho mỗi cấp.
-const levelExpRequirements = Array.from({length:49},(_,index)=>index<9?[30,50,75,100,140,180,230,290,360][index]:360+(index-8)*50);
-const MAX_CARD_LEVEL = 50;
-function getMaxCardLevel(stars){return Math.max(1,Math.min(5,Math.floor(Number(stars)||1)))*10;}
-
 // ---- Điểm Nhan sắc theo độ hiếm của mỗi biến thể thẻ trong bảng xếp hạng ----
 const leaderboardRarityPoints = {R:3,SR:5,SSR:8,UR:11,LR:15,EX:20};
 

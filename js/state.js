@@ -35,21 +35,31 @@ let batchTimerIds = [];
 let skipBatchFlow = null;
 const $ = id => document.getElementById(id);
 
+function normalizeCardProgress(saved){
+  if(!saved||typeof saved!=="object"||Array.isArray(saved))return {};
+  const progress={};
+  for(const [id,value] of Object.entries(saved)){
+    if(!value||typeof value!=="object"||Array.isArray(value))continue;
+    progress[id]={stars:Math.max(1,Math.min(5,Math.floor(Number(value.stars)||1)))};
+  }
+  return progress;
+}
 function loadState(){
   try {
     const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY));
     if(parsed&&typeof parsed==="object")return {
-      owned:parsed.owned&&typeof parsed.owned==="object"?parsed.owned:{},
+      owned:parsed.owned&&typeof parsed.owned==="object"&&!Array.isArray(parsed.owned)?parsed.owned:{},
       favorites:Array.isArray(parsed.favorites)?parsed.favorites:[],
-      cardProgress:parsed.cardProgress&&typeof parsed.cardProgress==="object"?parsed.cardProgress:{}
+      cardProgress:normalizeCardProgress(parsed.cardProgress)
     };
   } catch(error){console.warn("Không thể đọc bộ sưu tập đã lưu:",error);}
   return {owned:{},favorites:[],cardProgress:{}};
 }
 function genderLabel(gender){return gender==="male"?"Nam":gender==="female"?"Nữ":"Khác / nhóm";}
 function saveState(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
-  catch(error){showToast("Không thể lưu dữ liệu. Hãy kiểm tra dung lượng trình duyệt.");}
+  state.cardProgress=normalizeCardProgress(state.cardProgress);
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}
+  catch(error){showToast("Không thể lưu dữ liệu. Hãy kiểm tra dung lượng trình duyệt.");return false;}
 }
 
 function clearBatchTimers(){for(const timerId of batchTimerIds)clearTimeout(timerId);batchTimerIds=[];}

@@ -31,7 +31,23 @@ function loadTicketState(){
   accrueHourlyTickets(now);
 }
 function saveTicketState(){
-  try{localStorage.setItem(TICKET_STATE_KEY,JSON.stringify(ticketState));}catch(error){}
+  try{localStorage.setItem(TICKET_STATE_KEY,JSON.stringify(ticketState));return true;}
+  catch(error){console.warn("Không thể lưu vé quay:",error);showToast("Không thể lưu số vé. Hãy kiểm tra dung lượng trình duyệt.");return false;}
+}
+function restoreTicketState(saved){
+  if(!saved||typeof saved!=="object"||!Number.isFinite(Number(saved.lastAccrualAt)))return false;
+  const now=Date.now(),today=localDayKey(now);
+  ticketState={
+    tickets:Math.max(0,Math.floor(Number(saved.tickets)||0)),
+    movieTickets:Math.max(0,Math.floor(Number(saved.movieTickets)||0)),
+    earnedToday:Math.max(0,Math.floor(Number(saved.earnedToday)||0)),
+    day:typeof saved.day==="string"?saved.day:today,
+    lastAccrualAt:Math.min(now,Math.max(0,Number(saved.lastAccrualAt)||now)),
+    missedRareDraws:Math.max(0,Math.min(PITY_GUARANTEE_AFTER_MISSES-1,Math.floor(Number(saved.missedRareDraws)||0))),
+    completedMovies:saved.completedMovies&&typeof saved.completedMovies==="object"&&!Array.isArray(saved.completedMovies)?saved.completedMovies:{}
+  };
+  if(ticketState.day!==today){ticketState.day=today;ticketState.earnedToday=0;}
+  accrueHourlyTickets(now);saveTicketState();updateDrawControls();return true;
 }
 function restoreTicketState(saved){
   if(!saved||typeof saved!=="object"||!Number.isFinite(Number(saved.lastAccrualAt)))return false;
@@ -422,8 +438,17 @@ function confirmExchangeCards(){
   const detail=items.map(item=>item.card.name+" ×"+item.count).join("\n");
   if(!confirm("Đổi 5 bản sao trùng sau đây lấy 1 vé quay theo phim?\n\n"+detail+"\n\nMỗi thẻ sẽ được giữ lại ít nhất 1 bản. Bản sao được đổi sẽ bị tiêu hao."))return;
   if(!ticketState)loadTicketState();
+  const previousOwned={...state.owned},previousMovieTickets=ticketState.movieTickets;
+  ticketState.movieTickets=previousMovieTickets+1;
+  if(!saveTicketState()){ticketState.movieTickets=previousMovieTickets;return;}
   for(const item of items)state.owned[item.id]=(Number(state.owned[item.id])||0)-item.count;
-  ticketState.movieTickets+=1;saveState();saveTicketState();
+  if(!saveState()){
+    state.owned=previousOwned;
+    ticketState.movieTickets=previousMovieTickets;
+    saveTicketState();
+    renderCollection();updateStats();updateDrawControls();
+    return;
+  }
   exchangeSelection.clear();closeExchangeDialog();renderCollection();updateStats();updateDrawControls();
   showToast("Đổi thành công 5 bản sao trùng · +1 vé quay theo phim.");
 }

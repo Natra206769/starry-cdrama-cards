@@ -44,7 +44,7 @@
     <nav class="main-nav" aria-label="Điều hướng chính">
       <button class="nav-tab active" type="button" data-page="open" aria-current="page"><span>✦</span> Mở thẻ</button>
       <button class="nav-tab" type="button" data-page="collection"><span>▦</span> Bộ sưu tập</button>
-      <button class="nav-tab" type="button" data-page="upgrade"><span>✧</span> Nâng cấp</button>
+      <button class="nav-tab" type="button" data-page="upgrade"><span>✧</span> Nâng sao</button>
       <button class="nav-tab" type="button" data-page="leaderboard"><span>♛</span> Xếp hạng</button>
       <button class="nav-tab" type="button" data-page="manager"><span>✎</span> Quản lý thẻ</button>
       <button class="nav-tab" type="button" data-page="info"><span>☷</span> Cài đặt</button>
@@ -257,11 +257,11 @@
     <section class="app-page" id="page-upgrade" data-app-page="upgrade" hidden>
       <section class="upgrade-page-section">
         <div class="section-heading upgrade-page-heading">
-          <div><p class="eyebrow left-eyebrow">STARRY FORGE · CARD ENHANCEMENT</p><h2>Nâng cấp <em>thẻ</em></h2></div>
+          <div><p class="eyebrow left-eyebrow">STARRY FORGE · CARD ENHANCEMENT</p><h2>Nâng <em>sao</em> thẻ</h2></div>
         </div>
         <div class="upgrade-page-toolbar">
           <label class="upgrade-card-search-wrap" for="upgradeCardSearch"><span aria-hidden="true">⌕</span><input id="upgradeCardSearch" type="search" placeholder="Tìm thẻ theo tên, phim, độ hiếm…" autocomplete="off" aria-label="Tìm thẻ để nâng cấp" /></label>
-          <span class="upgrade-card-count" id="upgradeCardCount">0 thẻ có thể nâng cấp</span>
+          <span class="upgrade-card-count" id="upgradeCardCount">0 thẻ có thể nâng sao</span>
         </div>
         <div class="upgrade-card-selector" id="upgradeCardSelector" aria-label="Chọn thẻ chính để nâng cấp"></div>
         <div class="upgrade-no-cards" id="upgradeNoCards" hidden><span>✧</span><h3>Chưa có thẻ nào trong bộ sưu tập</h3><p>Mở thẻ để bắt đầu.</p><button class="secondary-btn" id="upgradeOpenCardsBtn" type="button">Mở thẻ</button></div>
@@ -284,21 +284,12 @@
           <div class="upgrade-panel-heading"><p class="upgrade-eyebrow">STARRY FORGE</p><h3 id="cardUpgradeTitle">Cường hóa thẻ</h3></div>
           <div class="upgrade-current-stats">
             <div class="upgrade-current-stat"><span>⭐ SAO</span><strong id="upgradeStarsDisplay">1★</strong></div>
-            <div class="upgrade-current-stat"><span>✦ LEVEL</span><strong id="upgradeLevelDisplay">Lv.1</strong><small id="upgradeLevelExp">0 / 30 EXP</small><span class="upgrade-exp-track"><i id="upgradeExpFill"></i></span></div>
           </div>
           <section class="upgrade-subsection" aria-labelledby="upgradeStarTitle">
             <div class="upgrade-subsection-heading"><h4 id="upgradeStarTitle">⭐ Nâng sao</h4><span class="upgrade-pill">Có thể trượt</span></div>
             <p class="upgrade-description" id="upgradeStarRule">Mỗi lần thử có tỉ lệ cố định; phôi vẫn mất khi thất bại.</p>
             <button class="primary-btn upgrade-action-btn" id="upgradeStarBtn" type="button">Đập sao</button>
           </section>
-          <section class="upgrade-subsection" aria-labelledby="upgradeLevelTitle">
-            <div class="upgrade-subsection-heading"><h4 id="upgradeLevelTitle">⬆ Nâng level</h4><span class="upgrade-pill safe">Không trượt</span></div>
-            
-            <label class="upgrade-search-wrap" for="upgradeFodderSearch"><span aria-hidden="true">⌕</span><input id="upgradeFodderSearch" type="search" placeholder="Tìm thẻ làm phôi…" autocomplete="off" /></label>
-            <div class="upgrade-fodder-list" id="upgradeFodderList" aria-label="Chọn thẻ làm phôi"></div>
-            <div class="upgrade-level-footer"><div><small>EXP phôi đã chọn</small><strong id="upgradeSelectedExp">0 EXP</strong><span id="upgradeLevelSummary">Chọn thẻ làm phôi để tiếp tục.</span></div><button class="primary-btn upgrade-action-btn" id="upgradeLevelBtn" type="button" disabled>Nâng level</button></div>
-          </section>
-          
         </section>
 
         </div>
@@ -451,7 +442,7 @@
           <div class="detail-relation-groups" id="detailRelationGroups"></div>
         </section>
         <div class="detail-owned"><span>Đã sở hữu</span><strong id="detailCount">×1</strong></div>
-        <button class="primary-btn detail-upgrade-btn" id="detailUpgradeBtn" type="button" hidden>✧ Nâng cấp thẻ này</button>
+        <button class="primary-btn detail-upgrade-btn" id="detailUpgradeBtn" type="button" hidden>✧ Nâng sao thẻ này</button>
         <button class="primary-btn detail-favorite-btn" id="detailFavoriteBtn" type="button">♡ Thêm yêu thích</button>
         <button class="outline-btn danger-btn detail-delete-btn" id="detailDeleteBtn" type="button">⌫ Xóa thẻ vĩnh viễn</button>
         <p class="detail-hint" id="detailHint">Hồ sơ này được đồng bộ với thẻ trong bộ sưu tập của bạn.</p>

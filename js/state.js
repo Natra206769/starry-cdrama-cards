@@ -47,11 +47,19 @@ function normalizeCardProgress(saved){
 function loadState(){
   try {
     const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if(parsed&&typeof parsed==="object")return {
-      owned:parsed.owned&&typeof parsed.owned==="object"&&!Array.isArray(parsed.owned)?parsed.owned:{},
-      favorites:Array.isArray(parsed.favorites)?parsed.favorites:[],
-      cardProgress:normalizeCardProgress(parsed.cardProgress)
-    };
+    if(parsed&&typeof parsed==="object"){
+      const rawProgress=parsed.cardProgress&&typeof parsed.cardProgress==="object"&&!Array.isArray(parsed.cardProgress)?parsed.cardProgress:{};
+      const cardProgress=normalizeCardProgress(rawProgress);
+      if(JSON.stringify(cardProgress)!==JSON.stringify(rawProgress)){
+        try{localStorage.setItem(STORAGE_KEY,JSON.stringify({...parsed,cardProgress}));}
+        catch(migrationError){console.warn("Không thể lưu việc loại bỏ level/EXP cũ:",migrationError);}
+      }
+      return {
+        owned:parsed.owned&&typeof parsed.owned==="object"&&!Array.isArray(parsed.owned)?parsed.owned:{},
+        favorites:Array.isArray(parsed.favorites)?parsed.favorites:[],
+        cardProgress
+      };
+    }
   } catch(error){console.warn("Không thể đọc bộ sưu tập đã lưu:",error);}
   return {owned:{},favorites:[],cardProgress:{}};
 }

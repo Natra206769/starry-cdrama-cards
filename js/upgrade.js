@@ -76,7 +76,7 @@ function renderUpgradeCardSelector(){
   const ownedCards=characters.filter(card=>(Number(state.owned[card.id])||0)>0)
     .sort((a,b)=>compareVietnamese(a.name,b.name)||compareVietnamese(a.movie,b.movie));
   const matching=ownedCards.filter(card=>normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.rarity].join(" ")).includes(query));
-  $("upgradeCardCount").textContent=query?`${matching.length} / ${ownedCards.length} thẻ phù hợp`:`${ownedCards.length} thẻ có thể nâng cấp`;
+  $("upgradeCardCount").textContent=query?`${matching.length} / ${ownedCards.length} thẻ phù hợp`:`${ownedCards.length} thẻ có thể nâng sao`;
   for(const card of matching){
     const progress=getCardProgress(card.id),info=rarityInfo[card.rarity]||rarityInfo.R;
     const button=document.createElement("button");button.type="button";button.className="upgrade-card-option"+(card.id===currentUpgradeId?" is-selected":"");button.dataset.cardId=card.id;button.dataset.search=normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.rarity].join(" "));button.style.setProperty("--rarity",info.color);button.setAttribute("aria-pressed",String(card.id===currentUpgradeId));

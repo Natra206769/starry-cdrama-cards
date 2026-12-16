@@ -126,7 +126,11 @@ function countExchangeableCopies(){
 }
 function getExchangeableCards(){
   return characters.filter(card=>(Number(state.owned[card.id])||0)>1)
-    .sort((a,b)=>compareVietnamese(a.name,b.name)||compareVietnamese(a.movie,b.movie));
+    .sort((a,b)=>{
+      const aCopies=Math.max(0,Math.floor(Number(state.owned[a.id])||0)-1);
+      const bCopies=Math.max(0,Math.floor(Number(state.owned[b.id])||0)-1);
+      return bCopies-aCopies||compareVietnamese(a.name,b.name)||compareVietnamese(a.movie,b.movie);
+    });
 }
 function renderTargetMovieOptions(){
   const select=$("targetMovieSelect");if(!select)return;
@@ -153,7 +157,8 @@ function updateDrawControls(){
   const movieDrawButton=$("targetMovieDrawBtn");if(movieDrawButton)movieDrawButton.disabled=locked||movieTickets<1||!$("targetMovieSelect")?.value;
   const exchangeButton=$("openExchangeDialogBtn");if(exchangeButton)exchangeButton.disabled=locked||countExchangeableCopies()<5;
   const count=$("movieTicketCount");if(count)count.textContent="Vé quay theo phim: "+movieTickets;
-  const exchangeCount=$("exchangeableCardCount");if(exchangeCount)exchangeCount.textContent="Bản sao trùng có thể đổi: "+countExchangeableCopies()+" / 5";
+  const exchangeCount=$("exchangeableCardCount"),exchangeableCopies=countExchangeableCopies();
+  if(exchangeCount)exchangeCount.textContent="Bản sao trùng có thể đổi: "+exchangeableCopies+" · tối đa "+Math.floor(exchangeableCopies/5)+" vé phim";
   const status=$("drawCooldownStatus");
   if(status){
     let text="Vé quay ngẫu nhiên: "+tickets+" · Hôm nay đã nhận "+(ticketState?.earnedToday||0)+" vé";
@@ -243,6 +248,12 @@ function openCard(){
   resetBatchExperience();prepareSingleCardBack("Ánh sao đang hội tụ…");
   const card=weightedRandom();if(!card){updateDrawControls();return;}revealSingleCard(card,"random");
 }
+function scrollToCardReveal(){
+  const target=$("cardWrap")||document.querySelector(".stage");
+  if(!target)return;
+  const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  target.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"center",inline:"nearest"});
+}
 function drawTargetedMovieCard(){
   if(!ticketState)loadTicketState();accrueHourlyTickets();if(drawAnimationInProgress)return;
   const movieName=$("targetMovieSelect")?.value||"";
@@ -251,6 +262,7 @@ function drawTargetedMovieCard(){
   const movieKey=normalizedSearchKey(movieName),moviePool=characters.filter(card=>normalizedSearchKey(card.movie)===movieKey);
   if(!moviePool.length){showToast("Phim này hiện không có thẻ để quay.");renderTargetMovieOptions();return;}
   resetBatchExperience();prepareSingleCardBack("Đang tìm một thẻ trong phim "+movieName+"…");
+  scrollToCardReveal();
   const card=weightedRandom(moviePool,false);
   if(!card){updateDrawControls();showToast("Phim này chưa có thẻ thuộc bậc có thể quay.");return;}
   revealSingleCard(card,"movie");
@@ -387,10 +399,18 @@ $("batchAgainBtn").addEventListener("click",()=>{closeBatchExperience();openThre
 let exchangeSelection=new Map(),exchangeSearchTimer=0;
 function updateExchangeSelectionSummary(){
   const total=[...exchangeSelection.values()].reduce((sum,value)=>sum+value,0);
+  const ticketCount=Math.floor(total/5),remainder=total%5,valid=total>=5&&remainder===0;
   const count=$("exchangeSelectedCount"),hint=$("exchangeSelectedHint"),button=$("exchangeConfirmBtn");
-  if(count)count.textContent=total+"/5 bản sao trùng đã chọn";
-  if(hint)hint.textContent=total===5?"Đủ 5 bản sao trùng · nhận 1 vé phim.": "Cần chọn thêm "+(5-total)+" bản sao trùng.";
-  if(button)button.disabled=total!==5;
+  if(count)count.textContent=total+" bản sao trùng đã chọn";
+  if(hint){
+    if(total<5)hint.textContent="Cần chọn thêm "+(5-total)+" bản sao để nhận 1 vé.";
+    else if(valid)hint.textContent="Đổi "+total+" bản sao trùng để nhận "+ticketCount+" vé quay theo phim.";
+    else hint.textContent="Tổng phải là bội số 5. Hãy điều chỉnh thành "+(ticketCount*5)+" hoặc "+((ticketCount+1)*5)+" bản sao.";
+  }
+  if(button){
+    button.disabled=!valid;
+    button.textContent=valid?"Đổi lấy "+ticketCount+" vé phim":"Chọn đủ bội số 5";
+  }
 }
 function renderExchangeCardList(){
   const list=$("exchangeCardList");if(!list)return;
@@ -411,8 +431,7 @@ function renderExchangeCardList(){
     const input=document.createElement("input");input.type="number";input.min="0";input.max=String(available);input.step="1";input.inputMode="numeric";
     input.value=String(exchangeSelection.get(card.id)||0);input.setAttribute("aria-label","Số bản sao trùng "+card.name+" muốn đổi, tối đa "+available);
     input.addEventListener("input",()=>{
-      const other=[...exchangeSelection.entries()].reduce((sum,[id,n])=>sum+(id===card.id?0:n),0);
-      const value=Math.max(0,Math.min(available,5-other,Math.floor(Number(input.value)||0)));
+      const value=Math.max(0,Math.min(available,Math.floor(Number(input.value)||0)));
       input.value=String(value);if(value)exchangeSelection.set(card.id,value);else exchangeSelection.delete(card.id);
       updateExchangeSelectionSummary();
     });
@@ -430,16 +449,17 @@ function closeExchangeDialog(){
 }
 function confirmExchangeCards(){
   const selected=[...exchangeSelection.entries()].filter(([,n])=>n>0),total=selected.reduce((sum,[,n])=>sum+n,0);
-  if(total!==5){updateExchangeSelectionSummary();return;}
+  if(total<5||total%5!==0){updateExchangeSelectionSummary();return;}
+  const ticketCount=total/5;
   const items=selected.map(([id,count])=>({card:characters.find(card=>card.id===id),id,count}));
   if(items.some(item=>!item.card||(Number(state.owned[item.id])||0)-item.count<1)){
     showToast("Số lượng bản sao trùng đã thay đổi. Hãy chọn lại.");exchangeSelection.clear();renderExchangeCardList();return;
   }
   const detail=items.map(item=>item.card.name+" ×"+item.count).join("\n");
-  if(!confirm("Đổi 5 bản sao trùng sau đây lấy 1 vé quay theo phim?\n\n"+detail+"\n\nMỗi thẻ sẽ được giữ lại ít nhất 1 bản. Bản sao được đổi sẽ bị tiêu hao."))return;
+  if(!confirm("Đổi "+total+" bản sao trùng sau đây lấy "+ticketCount+" vé quay theo phim?\n\n"+detail+"\n\nMỗi thẻ sẽ được giữ lại ít nhất 1 bản. Bản sao được đổi sẽ bị tiêu hao."))return;
   if(!ticketState)loadTicketState();
   const previousOwned={...state.owned},previousMovieTickets=ticketState.movieTickets;
-  ticketState.movieTickets=previousMovieTickets+1;
+  ticketState.movieTickets=previousMovieTickets+ticketCount;
   if(!saveTicketState()){ticketState.movieTickets=previousMovieTickets;return;}
   for(const item of items)state.owned[item.id]=(Number(state.owned[item.id])||0)-item.count;
   if(!saveState()){
@@ -450,7 +470,7 @@ function confirmExchangeCards(){
     return;
   }
   exchangeSelection.clear();closeExchangeDialog();renderCollection();updateStats();updateDrawControls();
-  showToast("Đổi thành công 5 bản sao trùng · +1 vé quay theo phim.");
+  showToast("Đổi thành công "+total+" bản sao trùng · +"+ticketCount+" vé quay theo phim.");
 }
 $("targetMovieSelect")?.addEventListener("change",updateDrawControls);
 $("targetMovieDrawBtn")?.addEventListener("click",drawTargetedMovieCard);

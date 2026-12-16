@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d16" />
   <meta name="color-scheme" content="dark" />
-  <title>Starry C-Drama Cards — V12.2.0</title>
+  <title>Starry C-Drama Cards — V13.0.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
@@ -100,6 +100,22 @@
           <button class="three-card-btn" id="openThreeBtn" type="button"><span aria-hidden="true">✦</span> MỞ 3 THẺ <small>×3</small></button>
         </div>
         <p class="draw-cooldown-status" id="drawCooldownStatus" role="status" aria-live="polite">Đang kiểm tra lượt mở…</p>
+        <section class="targeted-summon-panel" aria-labelledby="targetedSummonTitle">
+          <div class="targeted-summon-heading">
+            <div><p class="targeted-summon-kicker">MOVIE-FOCUSED SUMMON</p><h3 id="targetedSummonTitle">Sưu tầm theo <em>phim yêu thích</em></h3></div>
+            <span class="targeted-ticket-count" id="movieTicketCount">Vé quay theo phim: 0</span>
+          </div>
+          <p class="targeted-summon-description">Đổi 5 bản sao trùng để nhận 1 vé. Vé này chỉ dùng cho phim bạn chọn; mỗi thẻ vẫn giữ lại ít nhất 1 bản.</p>
+          <label class="targeted-movie-label" for="targetMovieSelect">Phim muốn quay</label>
+          <div class="targeted-summon-controls">
+            <select id="targetMovieSelect"><option value="">Đang tải danh sách phim…</option></select>
+            <button class="primary-btn targeted-draw-btn" id="targetMovieDrawBtn" type="button" disabled>✦ QUAY THEO PHIM</button>
+          </div>
+          <div class="targeted-summon-footer">
+            <span id="exchangeableCardCount">Bản sao trùng có thể đổi: 0 / 5</span>
+            <button class="outline-btn exchange-open-btn" id="openExchangeDialogBtn" type="button" disabled>Đổi 5 bản sao lấy vé</button>
+          </div>
+        </section>
         <button class="text-btn" id="againBtn" hidden>↻ Mở thêm một thẻ</button>
         <p class="small-disclaimer">Ảnh mẫu: Wikimedia Commons · Ảnh riêng: Quản lý thẻ.</p>
       </div>
@@ -394,6 +410,22 @@
     </section>
   </main>
   <footer><span>星光卡册 · STARRY C-DRAMA CARDS</span><span>Made for C-drama lovers <b>✦</b></span></footer>
+
+  <dialog class="exchange-dialog" id="exchangeCardsDialog" aria-labelledby="exchangeDialogTitle">
+    <div class="exchange-dialog-shell">
+      <header class="exchange-dialog-header">
+        <div><p class="targeted-summon-kicker">EXCHANGE · MOVIE TICKET</p><h2 id="exchangeDialogTitle">Đổi 5 bản sao trùng lấy <em>1 vé phim</em></h2></div>
+        <button class="detail-close exchange-close-btn" id="exchangeCloseBtn" type="button" aria-label="Đóng cửa sổ đổi thẻ">✕</button>
+      </header>
+      <p class="exchange-dialog-note">Chọn đúng 5 bản sao trùng trong kho. Mỗi thẻ được chọn vẫn sẽ giữ lại ít nhất 1 bản gốc.</p>
+      <label class="exchange-search-wrap" for="exchangeSearch"><span aria-hidden="true">⌕</span><input id="exchangeSearch" type="search" placeholder="Tìm diễn viên hoặc phim…" autocomplete="off" /></label>
+      <div class="exchange-card-list" id="exchangeCardList" aria-label="Các bản sao thẻ có thể đổi"></div>
+      <footer class="exchange-dialog-footer">
+        <div><strong id="exchangeSelectedCount">0/5 bản sao trùng đã chọn</strong><small id="exchangeSelectedHint">Cần chọn 5 bản sao trùng để đổi vé.</small></div>
+        <button class="primary-btn" id="exchangeConfirmBtn" type="button" disabled>Đổi lấy 1 vé phim</button>
+      </footer>
+    </div>
+  </dialog>
 
   <dialog class="character-dialog" id="characterDetailDialog" aria-labelledby="detailName">
     <div class="detail-dialog-inner">

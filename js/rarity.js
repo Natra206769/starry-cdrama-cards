@@ -7,15 +7,15 @@ function renderRarityControls(){
  if(legend){legend.replaceChildren();for(const [rarity,info] of Object.entries(rarityInfo)){const row=document.createElement("span"),dot=document.createElement("i"),name=document.createTextNode(" "+rarity+" "),description=document.createElement("small");dot.className="dot "+info.effect;dot.setAttribute("aria-hidden","true");description.textContent=info.shortLabel;row.append(dot,name,description);legend.appendChild(row);}}
 }
 renderRarityControls();
-function getAvailableRarityWeights(){
- const available=Object.entries(rarityInfo).filter(([rarity,info])=>info.weight>0&&characters.some(card=>card.rarity===rarity));if(!available.length)return [];
+function getAvailableRarityWeights(cardPool=characters){
+ const available=Object.entries(rarityInfo).filter(([rarity,info])=>info.weight>0&&cardPool.some(card=>card.rarity===rarity));if(!available.length)return [];
  const spAvailable=available.some(([rarity])=>rarity==="SP"),nonSp=available.filter(([rarity])=>rarity!=="SP"),nonSpTotal=nonSp.reduce((sum,[,info])=>sum+info.weight,0);
  if(spAvailable&&nonSpTotal===0)return available.map(([rarity,info])=>({rarity,info,weight:rarity==="SP"?TOTAL_RARITY_WEIGHT:0}));
  if(spAvailable&&nonSpTotal>0)return available.map(([rarity,info])=>({rarity,info,weight:rarity==="SP"?rarityInfo.SP.weight:info.weight*(TOTAL_RARITY_WEIGHT-rarityInfo.SP.weight)/nonSpTotal}));
  const total=available.reduce((sum,[,info])=>sum+info.weight,0);return available.map(([rarity,info])=>({rarity,info,weight:total?info.weight*TOTAL_RARITY_WEIGHT/total:0}));
 }
-function getPityAdjustedRarityWeights(){
- const available=getAvailableRarityWeights(),total=available.reduce((sum,item)=>sum+item.weight,0);if(!total)return [];
+function getPityAdjustedRarityWeights(cardPool=characters){
+ const available=getAvailableRarityWeights(cardPool),total=available.reduce((sum,item)=>sum+item.weight,0);if(!total)return [];
  const rare=available.filter(item=>isPityRarity(item.rarity)),common=available.filter(item=>!isPityRarity(item.rarity));
  const rareBase=rare.reduce((sum,item)=>sum+item.weight,0),commonBase=common.reduce((sum,item)=>sum+item.weight,0);
  if(!rareBase||!commonBase)return available;
@@ -38,8 +38,8 @@ function renderRarityOdds(){
  }
  target.textContent="Tỉ lệ: "+odds.join(" · ")+" · "+hint;
 }
-function weightedRandom(){
- if(!characters.length)return null;const available=getPityAdjustedRarityWeights(),total=available.reduce((sum,item)=>sum+item.weight,0);if(!total)return null;
+function weightedRandom(cardPool=characters,usePity=true){
+ if(!Array.isArray(cardPool)||!cardPool.length)return null;const available=(usePity?getPityAdjustedRarityWeights(cardPool):getAvailableRarityWeights(cardPool)),total=available.reduce((sum,item)=>sum+item.weight,0);if(!total)return null;
  let roll=Math.random()*total,chosen=available[0].rarity;for(const item of available){roll-=item.weight;if(roll<0){chosen=item.rarity;break;}}
- const pool=characters.filter(card=>card.rarity===chosen);return pool[Math.floor(Math.random()*pool.length)]||null;
+ const pool=cardPool.filter(card=>card.rarity===chosen);return pool[Math.floor(Math.random()*pool.length)]||null;
 }

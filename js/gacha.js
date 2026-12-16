@@ -14,12 +14,13 @@ function loadTicketState(){
   let saved=null;
   try{saved=JSON.parse(localStorage.getItem(TICKET_STATE_KEY)||"null");}catch(error){}
   if(!saved||!Number.isFinite(Number(saved.lastAccrualAt))){
-    ticketState={tickets:1,earnedToday:1,day:today,lastAccrualAt:now,missedRareDraws:0,completedMovies:{}}
+    ticketState={tickets:1,movieTickets:0,earnedToday:1,day:today,lastAccrualAt:now,missedRareDraws:0,completedMovies:{}}
     saveTicketState();
     return;
   }
   ticketState={
     tickets:Math.max(0,Math.floor(Number(saved.tickets)||0)),
+    movieTickets:Math.max(0,Math.floor(Number(saved.movieTickets)||0)),
     earnedToday:Math.max(0,Math.floor(Number(saved.earnedToday)||0)),
     day:typeof saved.day==="string"?saved.day:today,
     lastAccrualAt:Math.min(now,Math.max(0,Number(saved.lastAccrualAt)||now)),
@@ -31,6 +32,22 @@ function loadTicketState(){
 }
 function saveTicketState(){
   try{localStorage.setItem(TICKET_STATE_KEY,JSON.stringify(ticketState));}catch(error){}
+}
+function restoreTicketState(saved){
+  if(!saved||typeof saved!=="object"||!Number.isFinite(Number(saved.lastAccrualAt)))return false;
+  const now=Date.now(),today=localDayKey(now);
+  ticketState={
+    tickets:Math.max(0,Math.floor(Number(saved.tickets)||0)),
+    movieTickets:Math.max(0,Math.floor(Number(saved.movieTickets)||0)),
+    earnedToday:Math.max(0,Math.floor(Number(saved.earnedToday)||0)),
+    day:typeof saved.day==="string"?saved.day:today,
+    lastAccrualAt:Math.min(now,Math.max(0,Number(saved.lastAccrualAt)||now)),
+    missedRareDraws:Math.max(0,Math.min(PITY_GUARANTEE_AFTER_MISSES-1,Math.floor(Number(saved.missedRareDraws)||0))),
+    completedMovies:saved.completedMovies&&typeof saved.completedMovies==="object"&&!Array.isArray(saved.completedMovies)?saved.completedMovies:{}
+  };
+  if(ticketState.day!==today){ticketState.day=today;ticketState.earnedToday=0;}
+  accrueHourlyTickets(now);saveTicketState();updateDrawControls();
+  return true;
 }
 function getConsecutiveRareMisses(){return ticketState?Math.max(0,Math.floor(Number(ticketState.missedRareDraws)||0)):0;}
 function recordPityResult(rarity){
@@ -88,18 +105,44 @@ function nextTicketRemaining(){
   if(!ticketState)return 0;
   return Math.max(0,TICKET_INTERVAL_MS-(Date.now()-ticketState.lastAccrualAt));
 }
+function countExchangeableCopies(){
+  return characters.reduce((sum,card)=>sum+Math.max(0,Math.floor(Number(state.owned[card.id])||0)-1),0);
+}
+function getExchangeableCards(){
+  return characters.filter(card=>(Number(state.owned[card.id])||0)>1)
+    .sort((a,b)=>compareVietnamese(a.name,b.name)||compareVietnamese(a.movie,b.movie));
+}
+function renderTargetMovieOptions(){
+  const select=$("targetMovieSelect");if(!select)return;
+  const selectedKey=normalizedSearchKey(select.value),movies=new Map();
+  for(const card of characters){
+    const movie=String(card.movie||"").trim(),key=normalizedSearchKey(movie);
+    if(!key||(typeof isGenericCollectionTitle==="function"&&isGenericCollectionTitle(movie)))continue;
+    if(!movies.has(key))movies.set(key,{name:movie,count:0});
+    movies.get(key).count+=1;
+  }
+  const options=[...movies.values()].sort((a,b)=>compareVietnamese(a.name,b.name));
+  select.replaceChildren();
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=options.length?"Chọn phim muốn sưu tầm":"Chưa có phim để quay";select.appendChild(placeholder);
+  for(const movie of options){
+    const option=document.createElement("option");option.value=movie.name;option.textContent=movie.name+" · "+movie.count+" thẻ";select.appendChild(option);
+  }
+  const retained=options.find(movie=>normalizedSearchKey(movie.name)===selectedKey);
+  select.value=retained?retained.name:"";updateDrawControls();
+}
 function updateDrawControls(){
   if(ticketState)accrueHourlyTickets();
-  const tickets=ticketState?ticketState.tickets:0;
-  const locked=drawAnimationInProgress;
-  ["openBtn","openThreeBtn","againBtn","batchAgainBtn"].forEach(id=>{const button=$(id);if(button)button.disabled=locked||tickets< (id==="openThreeBtn"||id==="batchAgainBtn"?3:1);});
+  const tickets=ticketState?ticketState.tickets:0,movieTickets=ticketState?ticketState.movieTickets:0,locked=drawAnimationInProgress;
+  ["openBtn","openThreeBtn","againBtn","batchAgainBtn"].forEach(id=>{const button=$(id);if(button)button.disabled=locked||tickets<(id==="openThreeBtn"||id==="batchAgainBtn"?3:1);});
+  const movieDrawButton=$("targetMovieDrawBtn");if(movieDrawButton)movieDrawButton.disabled=locked||movieTickets<1||!$("targetMovieSelect")?.value;
+  const exchangeButton=$("openExchangeDialogBtn");if(exchangeButton)exchangeButton.disabled=locked||countExchangeableCopies()<5;
+  const count=$("movieTicketCount");if(count)count.textContent="Vé quay theo phim: "+movieTickets;
+  const exchangeCount=$("exchangeableCardCount");if(exchangeCount)exchangeCount.textContent="Bản sao trùng có thể đổi: "+countExchangeableCopies()+" / 5";
   const status=$("drawCooldownStatus");
   if(status){
-    let text="Vé hiện có: "+tickets+" · Hôm nay đã nhận "+(ticketState?.earnedToday||0)+" vé";
-    if(drawAnimationInProgress)text+=" · Đang mở thẻ…";
-    else text+=" · +3 vé mỗi giờ · Vé tiếp theo sau "+formatTicketTime(nextTicketRemaining());
-    status.textContent=text;
-    status.classList.toggle("is-cooldown",tickets===0);
+    let text="Vé quay ngẫu nhiên: "+tickets+" · Hôm nay đã nhận "+(ticketState?.earnedToday||0)+" vé";
+    if(locked)text+=" · Đang mở thẻ…";else text+=" · +3 vé mỗi giờ · Vé tiếp theo sau "+formatTicketTime(nextTicketRemaining());
+    status.textContent=text;status.classList.toggle("is-cooldown",tickets===0);
   }
 }
 function canStartDraw(cost=1){
@@ -117,6 +160,10 @@ function consumeTickets(count){
   if(!ticketState||ticketState.tickets<count)return false;
   ticketState.tickets-=count;
   saveTicketState();updateDrawControls();return true;
+}
+function consumeMovieTicket(){
+  if(!ticketState||ticketState.movieTickets<1)return false;
+  ticketState.movieTickets-=1;saveTicketState();return true;
 }
 function displayMainCard(card){
   const info=rarityInfo[card.rarity]||rarityInfo.SR;
@@ -144,39 +191,53 @@ function resetBatchExperience(){
   const stage=document.querySelector(".stage");stage.classList.remove("batch-summoning");
   drawAnimationInProgress=false;updateDrawControls();
 }
-function openCard(){
-  if(!canStartDraw(1))return;
-  if(!characters.length){showToast("Kho thẻ đang trống. Hãy thêm thẻ hoặc khôi phục thẻ mẫu.");return;}
-  resetBatchExperience();
-  const btn=$("openBtn"),threeBtn=$("openThreeBtn");btn.disabled=true;if(threeBtn)threeBtn.disabled=true;$("againBtn").hidden=true;
-  $("revealHint").textContent="Ánh sao đang hội tụ…";
-  $("characterCard").classList.add("hidden");$("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
-  const card=weightedRandom();
-  if(!card){btn.disabled=false;if(threeBtn)threeBtn.disabled=false;updateDrawControls();return;}
+function prepareSingleCardBack(message){
+  const btn=$("openBtn"),threeBtn=$("openThreeBtn");btn.disabled=true;if(threeBtn)threeBtn.disabled=true;
+  $("againBtn").hidden=true;$("revealHint").textContent=message;$("characterCard").classList.add("hidden");
+  $("cardBack").classList.remove("hidden");$("cardBack").style.opacity="1";$("cardBack").style.transform="rotateY(0)";
+}
+function revealSingleCard(card,ticketKind="random"){
   const completionBefore=movieCompletionSnapshot(card.movie);
-  if(!consumeTickets(1)){drawAnimationInProgress=false;updateDrawControls();return;}
-  recordPityResult(card.rarity);
+  const consumed=ticketKind==="movie"?consumeMovieTicket():consumeTickets(1);
+  if(!consumed){drawAnimationInProgress=false;updateDrawControls();return false;}
+  if(ticketKind==="random")recordPityResult(card.rarity);
   drawAnimationInProgress=true;updateDrawControls();
   const stage=document.querySelector(".stage");
-  stage.style.setProperty("--rarity",rarityInfo[card.rarity].color);
+  stage.style.setProperty("--rarity",rarityInfo[card.rarity]?.color||rarityInfo.SR.color);
   const openingClasses=Object.keys(rarityInfo).map(rarity=>"opening-rarity-"+rarityCssKey(rarity));
-  stage.classList.remove(...openingClasses);
-  $("cardBack").classList.remove("charging");
-  stage.classList.add("opening-rarity-"+rarityCssKey(card.rarity));
-  $("cardBack").classList.add("charging");
+  stage.classList.remove(...openingClasses);$("cardBack").classList.remove("charging");
+  stage.classList.add("opening-rarity-"+rarityCssKey(card.rarity));$("cardBack").classList.add("charging");
   const revealDelay=rarityInfo[card.rarity]?.revealDelay||650;
-  setTimeout(()=>{
-    $("cardBack").classList.remove("charging");
-    stage.classList.remove(...openingClasses);
-    const info=displayMainCard(card);
-    const isDuplicate=(Number(state.owned[card.id])||0)>0;
-    $("revealHint").textContent=isDuplicate?"Bản trùng · dùng làm phôi":"Đã nhận thẻ mới";
+  window.setTimeout(()=>{
+    $("cardBack").classList.remove("charging");stage.classList.remove(...openingClasses);
+    const info=displayMainCard(card),isDuplicate=(Number(state.owned[card.id])||0)>0;
+    $("revealHint").textContent=isDuplicate?"Bản trùng · có thể đổi bản sao lấy vé phim":"Đã nhận thẻ mới";
     state.owned[card.id]=(Number(state.owned[card.id])||0)+1;
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
     saveState();renderCollection();updateStats();
-    $("luckLabel").textContent=card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;drawAnimationInProgress=false;updateDrawControls();
+    $("luckLabel").textContent=card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;
+    drawAnimationInProgress=false;updateDrawControls();
     showToast(info.toastPrefix+card.name+" · "+card.movie+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành phim +15 vé: "+rewardedMovies.join(", "):""));
   },revealDelay);
+  return true;
+}
+function openCard(){
+  if(!canStartDraw(1))return;
+  if(!characters.length){showToast("Kho thẻ đang trống. Hãy thêm thẻ hoặc khôi phục thẻ mẫu.");return;}
+  resetBatchExperience();prepareSingleCardBack("Ánh sao đang hội tụ…");
+  const card=weightedRandom();if(!card){updateDrawControls();return;}revealSingleCard(card,"random");
+}
+function drawTargetedMovieCard(){
+  if(!ticketState)loadTicketState();accrueHourlyTickets();if(drawAnimationInProgress)return;
+  const movieName=$("targetMovieSelect")?.value||"";
+  if(!movieName){showToast("Hãy chọn phim muốn sưu tầm trước.");return;}
+  if((ticketState?.movieTickets||0)<1){showToast("Bạn chưa có vé quay theo phim. Hãy đổi 5 bản sao trùng để nhận vé.");updateDrawControls();return;}
+  const movieKey=normalizedSearchKey(movieName),moviePool=characters.filter(card=>normalizedSearchKey(card.movie)===movieKey);
+  if(!moviePool.length){showToast("Phim này hiện không có thẻ để quay.");renderTargetMovieOptions();return;}
+  resetBatchExperience();prepareSingleCardBack("Đang tìm một thẻ trong phim "+movieName+"…");
+  const card=weightedRandom(moviePool,false);
+  if(!card){updateDrawControls();showToast("Phim này chưa có thẻ thuộc bậc có thể quay.");return;}
+  revealSingleCard(card,"movie");
 }
 function renderBatchSpotlight(card,result){
   const info=rarityInfo[card.rarity]||rarityInfo.R,art=$("batchSpotlightArt"),spotlight=$("batchSpotlight");
@@ -188,7 +249,7 @@ function renderBatchSpotlight(card,result){
   $("batchSpotlightTier").textContent=card.rarity;$("batchSpotlightRarity").textContent=info.label;$("batchSpotlightRarity").style.color=info.color;
   $("batchSpotlightName").textContent=card.name;$("batchSpotlightMovie").textContent=card.movie+(card.role?" · "+card.role:"");
   
-  $("batchSpotlightCopy").textContent=result.duplicate?"↻ Bản trùng · ×"+result.copyNumber+" · dùng làm phôi nâng cấp":"✦ Lần đầu sở hữu thẻ này";
+  $("batchSpotlightCopy").textContent=result.duplicate?"↻ Bản trùng · ×"+result.copyNumber+" · có thể đổi bản sao lấy vé phim":"✦ Lần đầu sở hữu thẻ này";
   setCardImage(art,card,"spotlight-photo","Ảnh nổi bật của "+card.name+" trong "+card.movie);
 }
 function openThreeCards(){
@@ -307,4 +368,75 @@ $("batchCloseBtn").addEventListener("click",closeBatchExperience);
 $("batchCollectionBtn").addEventListener("click",()=>{closeBatchExperience();showAppPage("collection");});
 $("batchAgainBtn").addEventListener("click",()=>{closeBatchExperience();openThreeCards();});
 
-loadTicketState();updateDrawControls();window.setInterval(updateDrawControls,1000);
+let exchangeSelection=new Map(),exchangeSearchTimer=0;
+function updateExchangeSelectionSummary(){
+  const total=[...exchangeSelection.values()].reduce((sum,value)=>sum+value,0);
+  const count=$("exchangeSelectedCount"),hint=$("exchangeSelectedHint"),button=$("exchangeConfirmBtn");
+  if(count)count.textContent=total+"/5 bản sao trùng đã chọn";
+  if(hint)hint.textContent=total===5?"Đủ 5 bản sao trùng · nhận 1 vé phim.": "Cần chọn thêm "+(5-total)+" bản sao trùng.";
+  if(button)button.disabled=total!==5;
+}
+function renderExchangeCardList(){
+  const list=$("exchangeCardList");if(!list)return;
+  const query=normalizedSearchKey($("exchangeSearch")?.value||"");
+  const cards=getExchangeableCards().filter(card=>!query||normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.rarity].join(" ")).includes(query));
+  list.replaceChildren();
+  if(!cards.length){const empty=document.createElement("p");empty.className="exchange-empty";empty.textContent=query?"Không tìm thấy thẻ phù hợp.":"Bạn chưa có bản sao trùng để đổi.";list.appendChild(empty);updateExchangeSelectionSummary();return;}
+  const fragment=document.createDocumentFragment();
+  for(const card of cards){
+    const owned=Math.max(0,Math.floor(Number(state.owned[card.id])||0)),available=owned-1;
+    const row=document.createElement("article");row.className="exchange-card-row";
+    const copy=document.createElement("div");copy.className="exchange-card-copy";
+    const name=document.createElement("strong");name.textContent=card.name;
+    const meta=document.createElement("small");meta.textContent=(card.movie||"Bộ sưu tập")+" · "+(card.rarity||"R")+" · đang có ×"+owned+" · có thể đổi "+available;
+    copy.append(name,meta);
+    const quantity=document.createElement("label");quantity.className="exchange-card-quantity";
+    const label=document.createElement("span");label.textContent="Đổi";
+    const input=document.createElement("input");input.type="number";input.min="0";input.max=String(available);input.step="1";input.inputMode="numeric";
+    input.value=String(exchangeSelection.get(card.id)||0);input.setAttribute("aria-label","Số bản sao trùng "+card.name+" muốn đổi, tối đa "+available);
+    input.addEventListener("input",()=>{
+      const other=[...exchangeSelection.entries()].reduce((sum,[id,n])=>sum+(id===card.id?0:n),0);
+      const value=Math.max(0,Math.min(available,5-other,Math.floor(Number(input.value)||0)));
+      input.value=String(value);if(value)exchangeSelection.set(card.id,value);else exchangeSelection.delete(card.id);
+      updateExchangeSelectionSummary();
+    });
+    quantity.append(label,input);row.append(copy,quantity);fragment.appendChild(row);
+  }
+  list.replaceChildren(fragment);updateExchangeSelectionSummary();
+}
+function openExchangeDialog(){
+  if(countExchangeableCopies()<5){showToast("Cần 5 bản sao trùng để đổi lấy vé phim.");return;}
+  exchangeSelection.clear();$("exchangeSearch").value="";renderExchangeCardList();
+  const dialog=$("exchangeCardsDialog");if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+}
+function closeExchangeDialog(){
+  const dialog=$("exchangeCardsDialog");if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open");
+}
+function confirmExchangeCards(){
+  const selected=[...exchangeSelection.entries()].filter(([,n])=>n>0),total=selected.reduce((sum,[,n])=>sum+n,0);
+  if(total!==5){updateExchangeSelectionSummary();return;}
+  const items=selected.map(([id,count])=>({card:characters.find(card=>card.id===id),id,count}));
+  if(items.some(item=>!item.card||(Number(state.owned[item.id])||0)-item.count<1)){
+    showToast("Số lượng bản sao trùng đã thay đổi. Hãy chọn lại.");exchangeSelection.clear();renderExchangeCardList();return;
+  }
+  const detail=items.map(item=>item.card.name+" ×"+item.count).join("\n");
+  if(!confirm("Đổi 5 bản sao trùng sau đây lấy 1 vé quay theo phim?\n\n"+detail+"\n\nMỗi thẻ sẽ được giữ lại ít nhất 1 bản. Bản sao được đổi sẽ bị tiêu hao."))return;
+  if(!ticketState)loadTicketState();
+  for(const item of items)state.owned[item.id]=(Number(state.owned[item.id])||0)-item.count;
+  ticketState.movieTickets+=1;saveState();saveTicketState();
+  exchangeSelection.clear();closeExchangeDialog();renderCollection();updateStats();updateDrawControls();
+  showToast("Đổi thành công 5 bản sao trùng · +1 vé quay theo phim.");
+}
+$("targetMovieSelect")?.addEventListener("change",updateDrawControls);
+$("targetMovieDrawBtn")?.addEventListener("click",drawTargetedMovieCard);
+$("openExchangeDialogBtn")?.addEventListener("click",openExchangeDialog);
+$("exchangeCloseBtn")?.addEventListener("click",closeExchangeDialog);
+$("exchangeConfirmBtn")?.addEventListener("click",confirmExchangeCards);
+$("exchangeSearch")?.addEventListener("input",()=>{
+  window.clearTimeout(exchangeSearchTimer);
+  exchangeSearchTimer=window.setTimeout(()=>window.requestAnimationFrame(renderExchangeCardList),100);
+});
+$("exchangeCardsDialog")?.addEventListener("click",event=>{if(event.target===$("exchangeCardsDialog"))closeExchangeDialog();});
+loadTicketState();
+window.addEventListener("DOMContentLoaded",()=>{renderTargetMovieOptions();updateDrawControls();},{once:true});
+window.setInterval(updateDrawControls,1000);

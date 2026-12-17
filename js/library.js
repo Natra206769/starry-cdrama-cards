@@ -19,7 +19,46 @@ function librarySetHeroVisual(visual,card){visual.replaceChildren();visual.class
 function libraryBuildStat(label,value){const stat=document.createElement("div");stat.className="library-profile-stat";const strong=document.createElement("strong");strong.textContent=String(value);const small=document.createElement("small");small.textContent=label;stat.append(strong,small);return stat;}
 function renderMovieProfileFallback(profile,error){const root=$("libraryProfileContent");if(!root)return;root.replaceChildren();const cards=libraryMovieCards(profile.value),section=libraryMakeSection("Các thẻ thuộc phim",cards.length+" phiên bản");if(cards.length){const list=document.createElement("div");list.className="library-profile-card-grid";cards.forEach(card=>list.appendChild(libraryMakeVariantCard(card,"movie")));section.section.appendChild(list);}else{const empty=document.createElement("p");empty.className="library-profile-empty";empty.textContent="Chưa có thẻ nào liên kết với phim này.";section.section.appendChild(empty);}root.appendChild(section.section);if(error)console.error("Không thể dựng hồ sơ phim đầy đủ; đã dùng chế độ tương thích.",error);}
 function openMovieProfile(movieName,options={}){const name=String(movieName||"").trim();if(!name){showToast("Tên phim chưa có nên không thể mở hồ sơ.");return;}const cards=libraryMovieCards(name);if(!cards.length){showToast("Không tìm thấy thẻ liên kết với phim này.");return;}currentLibraryProfile={type:"movie",value:cards[0].movie,returnToCard:options.returnToCard||null};if($("characterDetailDialog")?.open)closeCharacterDetails();const dialog=$("libraryProfileDialog");try{if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");}catch(error){dialog.setAttribute("open","");}try{renderLibraryProfile();}catch(error){renderMovieProfileFallback(currentLibraryProfile,error);showToast("Đã mở hồ sơ phim ở chế độ tương thích.");}}
-function openActorProfile(cardOrId,options={}){try{const cards=libraryActorCards(cardOrId);if(!cards.length){showToast("Không tìm thấy diễn viên trong kho thẻ.");return;}currentLibraryProfile={type:"actor",value:cards[0].name,returnToCard:options.returnToCard||null};const detailDialog=$("characterDetailDialog");if(detailDialog?.open)closeCharacterDetails();renderLibraryProfile();const dialog=$("libraryProfileDialog");if(!dialog)throw new Error("Thiếu hộp thoại hồ sơ diễn viên.");if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");}catch(error){console.error("Không thể mở hồ sơ diễn viên từ bảng xếp hạng.",error);showToast("Chưa thể mở hồ sơ diễn viên. Vui lòng tải lại game và thử lại.");}}
+function renderActorProfileFallback(name,cards,error){
+ const root=$("libraryProfileContent");if(!root)throw new Error("Thiếu vùng hiển thị hồ sơ diễn viên.");
+ root.replaceChildren();
+ const heading=document.createElement("section");heading.className="library-profile-section";
+ const title=document.createElement("h2");title.textContent=name;heading.appendChild(title);
+ const caption=document.createElement("p");caption.textContent=cards.length+" phiên bản thẻ";heading.appendChild(caption);
+ const grid=document.createElement("div");grid.className="library-profile-card-grid";
+ cards.slice().sort((a,b)=>compareVietnamese(a.name,b.name)).forEach(card=>{
+  const item=document.createElement("button");item.type="button";item.className="library-variant-card";
+  const art=document.createElement("span");art.className="library-variant-art";
+  if(card.photo){const img=document.createElement("img");img.className="library-variant-photo";img.alt="Ảnh "+name;img.src=card.photo;img.loading="lazy";art.appendChild(img);}
+  else{const initials=document.createElement("strong");initials.textContent=card.initials||makeInitials(card.chinese,name);art.appendChild(initials);}
+  const copy=document.createElement("span");copy.className="library-variant-copy";
+  const rarity=document.createElement("strong");rarity.textContent=String(card.rarity||"R")+" · "+displayStyleLabel(card.style);
+  const meta=document.createElement("small");meta.textContent=[card.movie,card.role].filter(Boolean).join(" · ");
+  copy.append(rarity,meta);item.append(art,copy);
+  item.addEventListener("click",()=>{closeLibraryProfile();showCharacterDetails(card.id,true);});
+  grid.appendChild(item);
+ });
+ heading.appendChild(grid);root.appendChild(heading);
+ if(error)console.error("Hồ sơ diễn viên dùng chế độ tương thích.",error);
+}
+function openActorProfile(cardOrId,options={}){
+ const cards=libraryActorCards(cardOrId);
+ if(!cards.length){showToast("Không tìm thấy diễn viên trong kho thẻ.");return;}
+ const name=String(cards[0].name||"").trim();
+ currentLibraryProfile={type:"actor",value:name,returnToCard:options.returnToCard||null};
+ const dialog=$("libraryProfileDialog");
+ if(!dialog){showToast("Không tìm thấy vùng hồ sơ diễn viên.");return;}
+ try{
+  const detailDialog=$("characterDetailDialog");if(detailDialog?.open)closeCharacterDetails();
+  renderLibraryProfile();
+ }catch(error){
+  console.error("Lỗi khi dựng hồ sơ diễn viên đầy đủ.",error);
+  try{renderActorProfileFallback(name,cards,error);}
+  catch(fallbackError){console.error("Không thể dựng hồ sơ diễn viên ở chế độ tương thích.",fallbackError);showToast("Không thể hiển thị danh sách thẻ diễn viên.");return;}
+ }
+ try{if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");}
+ catch(error){console.error("Không thể mở hộp thoại hồ sơ diễn viên.",error);dialog.setAttribute("open","");}
+}
 function closeLibraryProfile(){const dialog=$("libraryProfileDialog");if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open");currentLibraryProfile=null;}
 function renderLibraryProfile(){
  const profile=currentLibraryProfile;if(!profile)return;const root=$("libraryProfileContent");if(!root)return;root.replaceChildren();$("libraryProfileBackBtn").hidden=!profile.returnToCard;const isMovie=profile.type==="movie",cards=isMovie?libraryMovieCards(profile.value):libraryActorCards(profile.value);

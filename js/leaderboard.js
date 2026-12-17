@@ -104,9 +104,9 @@ function makeLeaderboardEntry(item,rank,podium=false){
   element.title="Nhấn để mở hồ sơ diễn viên";
   const badge=document.createElement("span");badge.className="leaderboard-rank-badge";badge.textContent=rank===1?"♛ "+rank:String(rank).padStart(2,"0");
   const avatar=makeLeaderboardAvatar(item);
-  avatar.classList.add("leaderboard-avatar-zoom");avatar.tabIndex=0;avatar.setAttribute("role","button");avatar.setAttribute("aria-label","Mở ảnh thẻ rõ nét của "+item.name);avatar.title="Nhấn để xem ảnh thẻ rõ nét";
-  avatar.addEventListener("click",event=>{event.stopPropagation();showLeaderboardCardImage(item,avatar.querySelector("img")?.currentSrc||avatar.querySelector("img")?.src);});
-  avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();showLeaderboardCardImage(item,avatar.querySelector("img")?.currentSrc||avatar.querySelector("img")?.src);}});
+  avatar.classList.add("leaderboard-avatar-zoom");avatar.tabIndex=0;avatar.setAttribute("role","button");avatar.setAttribute("aria-label","Mở tất cả phiên bản thẻ của "+item.name);avatar.title="Nhấn để xem tất cả phiên bản thẻ";
+  avatar.addEventListener("click",event=>{event.stopPropagation();leaderboardOpenEntry(item);});
+  avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();leaderboardOpenEntry(item);}});
   const identity=document.createElement("div");identity.className="leaderboard-identity";
   const name=document.createElement("strong");name.textContent=item.name;
   identity.append(name);

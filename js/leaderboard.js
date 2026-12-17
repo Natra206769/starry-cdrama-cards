@@ -95,7 +95,7 @@ function showLeaderboardCardImage(item,imageSrc){
   const image=$("leaderboardImageLightboxPhoto");image.alt="Ảnh thẻ nhân vật của "+item.name;image.src=src;
   if(!dialog.open)dialog.showModal();
 }
-function leaderboardOpenEntry(item){openActorProfile(item.name);}
+function leaderboardOpenEntry(item){const firstCard=(item.systemCards||item.cards||[])[0];openActorProfile(firstCard?.id||item.name);}
 function makeLeaderboardEntry(item,rank,podium=false){
   const element=document.createElement(podium?"article":"li");
   element.className="leaderboard-entry rank-"+rank+(podium?" is-podium":"")+(rank>=4&&rank<=10?" is-top-ten":"");

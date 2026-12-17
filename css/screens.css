@@ -84,3 +84,21 @@
 .stage.opening-rarity-ssr-plus .card-back{animation:card-charge .98s ease-in-out both;border-color:#c18aff;box-shadow:0 0 25px #a56bffbb,0 0 55px #a56bff66}
 .stage.opening-rarity-ssr-plus .back-seal{animation:seal-charge 1s ease-in-out infinite;color:#ead5ff}
 @media(prefers-reduced-motion:reduce){.character-card.rarity-ssr-plus,.character-card.rarity-ssr-plus .rarity-overlay:before,.character-card.rarity-ssr-plus .rarity-overlay:after,.stage.opening-rarity-ssr-plus:before,.stage.opening-rarity-ssr-plus:after,.stage.opening-rarity-ssr-plus .card-back,.stage.opening-rarity-ssr-plus .back-seal{animation:none!important}}
+
+
+/* Local storage usage monitor — read-only */
+.storage-usage-card{margin:18px 0 22px;}
+.storage-usage-intro{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 18px;}
+.storage-usage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.storage-usage-stat{min-width:0;padding:13px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff05;}
+.storage-usage-stat small{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-bottom:7px;}
+.storage-usage-stat strong{display:block;color:var(--gold);font-size:17px;overflow-wrap:anywhere;}
+.storage-usage-meter{height:7px;margin:17px 0 7px;border-radius:9px;background:#ffffff12;overflow:hidden;}
+.storage-usage-meter span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#72b6ff,#c18aff,#ffca75);transition:width .35s ease;}
+.storage-usage-caption,.storage-usage-estimate{font-size:11px;line-height:1.7;color:var(--muted);margin:7px 0;}
+.storage-usage-estimate{color:var(--gold);}
+.storage-usage-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;}
+.storage-usage-actions .outline-btn{min-width:0;}
+.storage-usage-actions span{font-size:10px;color:var(--muted);}
+.storage-usage-note{font-size:10px;line-height:1.8;color:#85899f;margin:14px 0 0;}
+@media(max-width:650px){.storage-usage-grid{gap:8px;}.storage-usage-stat{padding:11px;}.storage-usage-stat strong{font-size:15px;}}

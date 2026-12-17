@@ -476,6 +476,19 @@
     </div>
   </dialog>
 
+  <dialog class="photo-crop-dialog" id="photoCropDialog" aria-labelledby="photoCropTitle">
+    <div class="photo-crop-shell">
+      <header class="photo-crop-header"><div><p class="eyebrow left-eyebrow">PHOTO STUDIO</p><h2 id="photoCropTitle">Căn chỉnh ảnh thẻ</h2></div><button type="button" class="detail-close" id="photoCropCancelBtn" aria-label="Hủy chỉnh ảnh">✕</button></header>
+      <p class="photo-crop-help">Phóng to hoặc kéo vị trí ảnh để chọn phần bạn muốn hiển thị trong khung thẻ.</p>
+      <div class="photo-crop-preview"><canvas id="photoCropCanvas" width="320" height="400" aria-label="Ảnh xem trước sau khi cắt"></canvas></div>
+      <div class="photo-crop-controls">
+        <label for="photoCropZoom">Thu phóng <output id="photoCropZoomValue">1.00×</output><input id="photoCropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+        <label for="photoCropX">Di chuyển ngang<input id="photoCropX" type="range" min="0" max="100" step="1" value="50"></label>
+        <label for="photoCropY">Di chuyển dọc<input id="photoCropY" type="range" min="0" max="100" step="1" value="50"></label>
+      </div>
+      <div class="photo-crop-actions"><button type="button" class="outline-btn" id="photoCropResetBtn">Đặt lại</button><button type="button" class="primary-btn" id="photoCropSaveBtn">Dùng ảnh này</button></div>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="js/config.js"></script>
   <script src="data/characters.js"></script>

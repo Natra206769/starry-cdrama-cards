@@ -2,6 +2,7 @@
 let managerListRendered=false;
 let managerSearchTimer=0;
 let autocompleteEntriesCache=new Map();
+let photoCropImage=null;
 
 function buildPreview(photo,label){
   const preview=$("photoPreview");preview.innerHTML="";
@@ -9,7 +10,7 @@ function buildPreview(photo,label){
   const img=document.createElement("img");img.src=photo;img.alt=label||"Ảnh xem trước";img.onerror=()=>{preview.innerHTML="";const span=document.createElement("span");span.textContent="Không tải được ảnh xem trước";preview.appendChild(span);};preview.appendChild(img);
 }
 function clearCharacterForm(){
-  $("characterForm").reset();$("characterId").value="";$("fieldStyle").querySelectorAll("option[data-legacy-style]").forEach(option=>option.remove());$("fieldStyle").value="";$("fieldRarity").value="SSR";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;
+  closePhotoCrop();$("characterForm").reset();$("characterId").value="";$("fieldStyle").querySelectorAll("option[data-legacy-style]").forEach(option=>option.remove());$("fieldStyle").value="";$("fieldRarity").value="SSR";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){
     const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}
   }
@@ -101,19 +102,55 @@ async function deleteCharacter(id){
   if(lastBatchCards.some(card=>card.id===id)){$("batchReveal").hidden=true;lastBatchCards=[];}
   rebuildCharacters();if(currentUpgradeId===id)currentUpgradeId=null;renderUpgradePage();showToast("Đã xóa hẳn thẻ "+card.name+".");
 }
-function fileToCompressedDataUrl(file){
+function drawPhotoCrop(canvas){
+  if(!photoCropImage||!canvas)return;
+  const ctx=canvas.getContext("2d");if(!ctx)return;
+  const width=canvas.width,height=canvas.height;
+  const zoom=Number($("photoCropZoom")?.value||1),x=Number($("photoCropX")?.value||50)/100,y=Number($("photoCropY")?.value||50)/100;
+  const scale=Math.max(width/photoCropImage.naturalWidth,height/photoCropImage.naturalHeight)*zoom;
+  const drawWidth=photoCropImage.naturalWidth*scale,drawHeight=photoCropImage.naturalHeight*scale;
+  const offsetX=-Math.max(0,drawWidth-width)*x,offsetY=-Math.max(0,drawHeight-height)*y;
+  ctx.clearRect(0,0,width,height);ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);
+  ctx.drawImage(photoCropImage,offsetX,offsetY,drawWidth,drawHeight);
+}
+function updatePhotoCropPreview(){
+  drawPhotoCrop($("photoCropCanvas"));
+  const output=$("photoCropZoomValue");if(output)output.textContent=Number($("photoCropZoom").value).toFixed(2)+"×";
+}
+function closePhotoCrop(){
+  const dialog=$("photoCropDialog");if(dialog?.open)dialog.close();
+  photoCropImage=null;
+}
+function loadPhotoForCrop(file){
   return new Promise((resolve,reject)=>{
     if(!file||!file.type.startsWith("image/")){reject(new Error("Hãy chọn một tệp ảnh."));return;}
     if(file.size>12*1024*1024){reject(new Error("Ảnh gốc lớn hơn 12 MB. Hãy chọn ảnh nhỏ hơn."));return;}
-    const reader=new FileReader();reader.onerror=()=>reject(new Error("Không đọc được ảnh."));reader.onload=()=>{
-      const img=new Image();img.onerror=()=>reject(new Error("Tệp này không phải ảnh hợp lệ."));img.onload=()=>{
-        const maxW=1000,maxH=1400,scale=Math.min(1,maxW/img.naturalWidth,maxH/img.naturalHeight);const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-        const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        try{resolve(canvas.toDataURL("image/jpeg",0.84));}catch(error){reject(new Error("Không chuyển đổi được ảnh."));}
-      };img.src=reader.result;
-    };reader.readAsDataURL(file);
+    const reader=new FileReader();reader.onerror=()=>reject(new Error("Không đọc được ảnh."));
+    reader.onload=()=>{
+      const image=new Image();image.onerror=()=>reject(new Error("Tệp này không phải ảnh hợp lệ."));
+      image.onload=()=>{photoCropImage=image;$("photoCropZoom").value="1";$("photoCropX").value="50";$("photoCropY").value="50";updatePhotoCropPreview();const dialog=$("photoCropDialog");if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");resolve(true);};
+      image.src=reader.result;
+    };
+    reader.readAsDataURL(file);
   });
 }
+function savePhotoCrop(){
+  if(!photoCropImage)return;
+  const canvas=document.createElement("canvas");canvas.width=800;canvas.height=1000;
+  try{
+    drawPhotoCrop(canvas);pendingPhotoData=canvas.toDataURL("image/jpeg",0.84);
+    buildPreview(pendingPhotoData,$("fieldPhoto").files?.[0]?.name||"Ảnh đã căn chỉnh");
+    $("photoStatus").textContent="Ảnh đã được căn chỉnh. Bạn có thể lưu thẻ.";
+    closePhotoCrop();$("fieldPhoto").value="";
+  }catch(error){showToast("Không xử lý được ảnh. Hãy thử một ảnh khác.");}
+}
+$("photoCropZoom").addEventListener("input",updatePhotoCropPreview);
+$("photoCropX").addEventListener("input",updatePhotoCropPreview);
+$("photoCropY").addEventListener("input",updatePhotoCropPreview);
+$("photoCropResetBtn").addEventListener("click",()=>{$("photoCropZoom").value="1";$("photoCropX").value="50";$("photoCropY").value="50";updatePhotoCropPreview();});
+$("photoCropSaveBtn").addEventListener("click",savePhotoCrop);
+$("photoCropCancelBtn").addEventListener("click",()=>{closePhotoCrop();$("fieldPhoto").value="";if(!pendingPhotoData)$("photoStatus").textContent="Đã hủy chỉnh ảnh.";});
+$("photoCropDialog").addEventListener("cancel",()=>{photoCropImage=null;$("fieldPhoto").value="";});
 $("managerToggle").addEventListener("click",()=>{if($("characterForm").hidden)startAddCharacter();else clearCharacterForm();});
 $("cancelEditBtn").addEventListener("click",clearCharacterForm);
 $("clearFormBtn").addEventListener("click",()=>{if(editingId)editCharacter(editingId);else clearCharacterForm();});
@@ -190,9 +227,9 @@ for(const fieldId of Object.keys(AUTOCOMPLETE_CONFIG)){
   });
 }
 $("fieldPhoto").addEventListener("change",async event=>{
-  const file=event.target.files?.[0];if(!file)return;$("photoStatus").textContent="Đang xử lý ảnh…";
-  try{pendingPhotoData=await fileToCompressedDataUrl(file);buildPreview(pendingPhotoData,file.name);$("photoStatus").textContent="Ảnh mới đã sẵn sàng để lưu cho thẻ này.";}
-  catch(error){pendingPhotoData=null;event.target.value="";$("photoStatus").textContent=error.message;showToast(error.message);}
+  const file=event.target.files?.[0];if(!file)return;$("photoStatus").textContent="Đang mở công cụ căn chỉnh ảnh…";
+  try{await loadPhotoForCrop(file);}
+  catch(error){event.target.value="";$("photoStatus").textContent=error.message;showToast(error.message);}
 });
 $("characterForm").addEventListener("submit",async event=>{
   event.preventDefault();

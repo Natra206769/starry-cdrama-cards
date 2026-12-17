@@ -61,3 +61,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .ui-preferences-note{grid-column:1/-1;margin:0;color:var(--muted);font-size:10px}
 @media(max-width:600px){.ui-preferences-controls{grid-template-columns:1fr;gap:6px}.ui-preferences-actions{display:grid;grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Keep the non-SSR card art clean; rarity-specific frames remain in rarity.css. */
+.character-card:not(.rarity-ssr) .card-art::before{display:none;}

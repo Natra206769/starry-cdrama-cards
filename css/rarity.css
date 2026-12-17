@@ -437,3 +437,13 @@
 .library-variant-card.rarity-ex .library-variant-rarity{color:#6ee7b7!important;}
 .spotlight-art.rarity-ex::before{border:2px double #d1fae5!important;outline:1px solid #35d399!important;outline-offset:3px;box-shadow:inset 0 0 28px #35d39977,0 0 24px #35d399cc!important;}
 .batch-spotlight.rarity-ex .spotlight-copy-state{color:#6ee7b7!important;}
+
+
+/* V13.2 — remove the leftover neutral inset frame from standard R/SR/N cards.
+   Keep SSR's signature frame and the intentional colored frames of higher special tiers. */
+.character-card.rarity-r .rarity-overlay::before,
+.character-card.rarity-sr .rarity-overlay::before,
+.character-card.rarity-n .rarity-overlay::before{display:none!important;content:none!important;border:0!important;outline:0!important;box-shadow:none!important;}
+.character-card.rarity-r .card-art::before,
+.character-card.rarity-sr .card-art::before,
+.character-card.rarity-n .card-art::before{display:none!important;content:none!important;}

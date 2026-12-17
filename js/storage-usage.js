@@ -59,5 +59,6 @@
   }
   document.addEventListener("DOMContentLoaded",()=>{
     $id("refreshStorageUsageBtn")?.addEventListener("click",refreshStorageUsage);
+    refreshStorageUsage();
   });
 })();

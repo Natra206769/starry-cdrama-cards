@@ -379,6 +379,21 @@
           <p class="ui-preferences-note" id="uiPreferencesNote" aria-live="polite"></p>
         </div>
       </section>
+      <section class="info-card storage-usage-card" aria-labelledby="storageUsageTitle">
+        <span>09</span><h3 id="storageUsageTitle">Dung lượng lưu trữ</h3>
+        <p class="storage-usage-intro">Theo dõi ảnh bạn tự thêm và dung lượng trình duyệt dành cho trò chơi trên thiết bị này.</p>
+        <div class="storage-usage-grid">
+          <div class="storage-usage-stat"><small>Ảnh đã lưu trong thẻ</small><strong id="storagePhotoCount">—</strong></div>
+          <div class="storage-usage-stat"><small>Dung lượng ảnh (ước tính)</small><strong id="storagePhotoBytes">—</strong></div>
+          <div class="storage-usage-stat"><small>Dung lượng trình duyệt đã dùng</small><strong id="storageUsedBytes">—</strong></div>
+          <div class="storage-usage-stat"><small>Hạn mức trình duyệt ước tính</small><strong id="storageQuotaBytes">—</strong></div>
+        </div>
+        <div class="storage-usage-meter" aria-label="Mức sử dụng dung lượng trình duyệt"><span id="storageUsageBar"></span></div>
+        <p class="storage-usage-caption" id="storageUsagePercent">Chưa có dữ liệu dung lượng.</p>
+        <p class="storage-usage-estimate" id="storageMorePhotos">Đang chờ kiểm tra dung lượng…</p>
+        <div class="storage-usage-actions"><button type="button" class="outline-btn" id="refreshStorageUsageBtn">↻ Kiểm tra lại</button><span id="storageUsageStatus" role="status" aria-live="polite"></span></div>
+        <p class="storage-usage-note">Số liệu dung lượng trình duyệt bao gồm dữ liệu của trò chơi và các dữ liệu khác cùng nguồn trên thiết bị, không chỉ riêng ảnh. Hạn mức do trình duyệt tự điều chỉnh; số ảnh có thể lưu thêm chỉ là ước tính. Tính năng này chỉ đọc số liệu, không xóa hay thay đổi ảnh và dữ liệu của bạn.</p>
+      </section>
       <details class="credits-section">
     <summary>✦ Nguồn ảnh mẫu & giấy phép sử dụng</summary>
     
@@ -478,6 +493,7 @@
   <script src="js/manager.js"></script>
   <script src="js/bulk-import.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/storage-usage.js"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

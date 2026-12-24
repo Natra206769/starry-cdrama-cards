@@ -314,7 +314,6 @@ function syncCardFormRarity(){
   $("fieldBirthYear").max=String(new Date().getFullYear());
   const isSP=$("fieldRarity")?.value==="SP";
   $("fieldPriceUsdWrap").hidden=!isSP;
-  $("spCardFormHint").hidden=!isSP;
   $("movieFieldWrap").hidden=isSP;
   $("roleFieldWrap").hidden=isSP;
   $("genderFieldWrap").hidden=isSP;

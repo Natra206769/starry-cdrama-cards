@@ -60,17 +60,11 @@
     </nav>
 
     <section class="app-page active" id="page-open" data-app-page="open">
-    <section class="hero">
-      <p class="eyebrow"><span></span> YOUR LITTLE C-DRAMA UNIVERSE <span></span></p>
-      <h1>Mỗi lá bài, <em>một câu chuyện.</em></h1>
-      
-    </section>
-
     <section class="gacha-layout">
       <aside class="side-note">
         <div class="note-icon">☯</div>
-        <h3>Hai thế giới</h3>
-        <p>Từ khí chất cổ trang đến vẻ cuốn hút hiện đại — ngôi sao tiếp theo sẽ là ai?</p>
+        
+        
         <div class="rarity-legend" id="rarityLegend" aria-label="Sáu bậc độ hiếm và một cấp đặc biệt"></div>
       </aside>
 
@@ -102,7 +96,7 @@
             <div class="card-edge"></div>
           </article>
         </div>
-        <p class="reveal-hint" id="revealHint">Tập trung năng lượng… ngôi sao đang chờ bạn.</p>
+        <p class="reveal-hint" id="revealHint" hidden aria-live="polite"></p>
         <button class="text-btn skip-batch-btn" id="skipBatchBtn" type="button" hidden>» Bỏ qua hoạt ảnh</button>
         <div class="open-actions" aria-label="Chọn số lượng thẻ">
           <button class="primary-btn" id="openBtn" type="button"><span>✦</span> MỞ THẺ <small>×1</small></button>
@@ -114,7 +108,6 @@
             <div><p class="targeted-summon-kicker">MOVIE-FOCUSED SUMMON</p><h3 id="targetedSummonTitle">Sưu tầm theo <em>phim yêu thích</em></h3></div>
             <span class="targeted-ticket-count" id="movieTicketCount">Vé quay theo phim: 0</span>
           </div>
-          <p class="targeted-summon-description">Mỗi 5 bản sao trùng đổi được 1 vé quay theo phim. Bạn có thể đổi nhiều nhóm 5 cùng lúc; mỗi thẻ vẫn giữ lại ít nhất 1 bản.</p>
           <label class="targeted-movie-label" for="targetMovieSelect">Phim muốn quay</label>
           <div class="targeted-summon-controls">
             <select id="targetMovieSelect"><option value="">Đang tải danh sách phim…</option></select>
@@ -143,7 +136,7 @@
           <div class="batch-experience-title">
             <p class="eyebrow left-eyebrow"><span aria-hidden="true">✦</span> CELESTIAL SUMMON <span aria-hidden="true">✦</span></p>
             <h2>Nghi thức <em>triệu hồi</em></h2>
-            <p id="batchSummary" class="section-subtitle">Mười ngôi sao đang tìm đúng chủ nhân của mình.</p>
+            <p id="batchSummary" class="section-subtitle" hidden></p>
           </div>
           <button class="outline-btn batch-return-btn" id="batchCloseBtn" type="button">← Quay lại sảnh</button>
         </div>
@@ -162,7 +155,7 @@
             <p class="spotlight-caption"><span aria-hidden="true">✧</span> THẺ CAO NHẤT LƯỢT NÀY</p>
             <p class="spotlight-rarity" id="batchSpotlightRarity">SP · SPECIAL</p>
             <h3 id="batchSpotlightName">Ngôi Sao Bí Ẩn</h3>
-            <p class="spotlight-movie"><span>PHIM / BỘ SƯU TẬP</span><strong id="batchSpotlightMovie">Bộ sưu tập chân dung</strong></p><p class="spotlight-copy-state" id="batchSpotlightCopy">✦ Một phiên bản mới gia nhập bộ sưu tập!</p>
+            <p class="spotlight-movie"><span id="batchSpotlightMetaLabel">PHIM / BỘ SƯU TẬP</span><strong id="batchSpotlightMovie"></strong></p><p class="spotlight-copy-state" id="batchSpotlightCopy"></p>
             <button class="batch-show-all-btn" id="batchShowAllBtn" type="button">Khám phá đủ 3 thẻ <span aria-hidden="true">↓</span></button>
             
           </div>
@@ -191,15 +184,14 @@
           <div class="form-title-row"><h3 id="formTitle">Thêm thẻ mới</h3><button class="icon-text-btn" id="cancelEditBtn" type="button">Đóng ✕</button></div>
           <input id="characterId" type="hidden" />
           <div class="form-grid">
-            <div class="form-field autocomplete-field"><label for="fieldName">Tên diễn viên *</label><div class="autocomplete-control"><input id="fieldName" maxlength="60" placeholder="Ví dụ: Điền Hi Vi" required aria-autocomplete="list" aria-controls="fieldNameSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldNameSuggestions" role="listbox" aria-label="Tên diễn viên đã có" hidden></div></div><small class="field-suggestion-note" id="fieldNameSuggestionNote" aria-live="polite"></small></div>
+            <div class="form-field autocomplete-field"><label for="fieldName">Tên diễn viên *</label><div class="autocomplete-control"><input id="fieldName" maxlength="60" placeholder="Ví dụ: Điền Hi Vi" required aria-autocomplete="list" aria-controls="fieldNameSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldNameSuggestions" role="listbox" aria-label="Tên diễn viên đã có" hidden></div></div><small class="field-suggestion-note" id="fieldNameSuggestionNote" aria-live="polite" hidden></small></div>
             <label>Năm sinh *<input id="fieldBirthYear" type="number" inputmode="numeric" min="1900" max="2026" step="1" placeholder="Ví dụ: 1997" required /></label>
             <label>Tên tiếng Trung<input id="fieldChinese" maxlength="30" placeholder="Ví dụ: 田曦薇" /></label>
-            <div class="form-field autocomplete-field wide-field" id="movieFieldWrap"><label for="fieldMovie">Tên phim / bộ sưu tập *</label><div class="autocomplete-control"><input id="fieldMovie" maxlength="100" placeholder="Ví dụ: Trục Ngọc" required aria-autocomplete="list" aria-controls="fieldMovieSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldMovieSuggestions" role="listbox" aria-label="Phim và bộ sưu tập đã có" hidden></div></div><small class="field-suggestion-note" id="fieldMovieSuggestionNote" aria-live="polite"></small></div>
-            <div class="form-field autocomplete-field" id="roleFieldWrap"><label for="fieldRole">Vai diễn trong phim</label><div class="autocomplete-control"><input id="fieldRole" maxlength="80" placeholder="Ví dụ: Tạ Chinh" aria-autocomplete="list" aria-controls="fieldRoleSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldRoleSuggestions" role="listbox" aria-label="Vai diễn đã có" hidden></div></div><small class="field-suggestion-note" id="fieldRoleSuggestionNote" aria-live="polite"></small></div>
+            <div class="form-field autocomplete-field wide-field" id="movieFieldWrap"><label for="fieldMovie">Tên phim / bộ sưu tập *</label><div class="autocomplete-control"><input id="fieldMovie" maxlength="100" placeholder="Ví dụ: Trục Ngọc" required aria-autocomplete="list" aria-controls="fieldMovieSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldMovieSuggestions" role="listbox" aria-label="Phim và bộ sưu tập đã có" hidden></div></div><small class="field-suggestion-note" id="fieldMovieSuggestionNote" aria-live="polite" hidden></small></div>
+            <div class="form-field autocomplete-field" id="roleFieldWrap"><label for="fieldRole">Vai diễn trong phim</label><div class="autocomplete-control"><input id="fieldRole" maxlength="80" placeholder="Ví dụ: Tạ Chinh" aria-autocomplete="list" aria-controls="fieldRoleSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldRoleSuggestions" role="listbox" aria-label="Vai diễn đã có" hidden></div></div><small class="field-suggestion-note" id="fieldRoleSuggestionNote" aria-live="polite" hidden></small></div>
             <label id="genderFieldWrap">Giới tính<select id="fieldGender"><option value="female">Nữ</option><option value="male">Nam</option><option value="other">Khác / nhóm</option></select></label>
             <label>Độ hiếm<select id="fieldRarity" aria-label="Độ hiếm"></select></label>
-            <label id="fieldPriceUsdWrap" hidden>Giá thẻ SP (USD) *<input id="fieldPriceUsd" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Ví dụ: 99.99" /></label>
-            <p class="wide-field" id="spCardFormHint" hidden>Thẻ SP chỉ xuất hiện trong mục Trưng bày và bảng xếp hạng giá USD; không tham gia bộ sưu tập hay điểm diễn viên.</p><label class="wide-field">Ảnh đại diện của thẻ <span class="optional-label" id="imageRequiredLabel">(bắt buộc khi thêm)</span><input id="fieldPhoto" type="file" accept="image/*" /><small>Ảnh chỉ lưu trên thiết bị này.</small></label>
+            <label id="fieldPriceUsdWrap" hidden>Giá thẻ SP (USD) *<input id="fieldPriceUsd" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Ví dụ: 99.99" /></label><label class="wide-field">Ảnh đại diện của thẻ <span class="optional-label" id="imageRequiredLabel">(bắt buộc khi thêm)</span><input id="fieldPhoto" type="file" accept="image/*" /></label>
           </div>
           <div class="photo-preview-wrap"><div class="photo-preview" id="photoPreview"><span>Ảnh xem trước</span></div><p id="photoStatus">Chưa chọn ảnh.</p></div>
           <div class="form-actions"><button class="primary-btn" type="submit" id="saveCharacterBtn">Lưu nhân vật</button><button class="secondary-btn" type="button" id="clearFormBtn">Xóa nội dung form</button></div>
@@ -211,7 +203,6 @@
           <details class="bulk-import-panel" id="bulkImportPanel">
             <summary><span aria-hidden="true">⚡</span> Nhập hàng loạt từ CSV hoặc dán bảng <small>Tối đa 500 thẻ mỗi lần</small></summary>
             <div class="bulk-import-body">
-              <p class="bulk-import-intro">Tối đa 500 thẻ/lần · Thẻ trùng được bỏ qua mặc định.</p>
               <div class="bulk-import-actions">
                 <label class="outline-btn bulk-file-label" for="bulkImportFile">↑ Chọn tệp CSV / TSV</label>
                 <input id="bulkImportFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden />
@@ -219,7 +210,6 @@
               </div>
               <label class="bulk-import-text-label" for="bulkImportText">Hoặc dán bảng từ Excel / Google Sheets
                 <textarea id="bulkImportText" rows="7" spellcheck="false" placeholder="Tên diễn viên,Tên tiếng Trung,Năm sinh,Tên phim,Vai diễn,Giới tính,Độ hiếm,Giá USD,Ảnh URL&#10;Điền Hi Vi,田曦薇,1997,Trục Ngọc,Tạ Chinh,Nữ,SSR,,https://…"></textarea>
-                <small>Bắt buộc: Tên diễn viên, tên tiếng Trung (nếu có), năm sinh; thẻ thường cần tên phim, SP cần giá USD · Ảnh tùy chọn.</small>
               </label>
               <div class="bulk-import-controls">
                 <button class="primary-btn" id="analyzeBulkImportBtn" type="button">Kiểm tra dữ liệu</button>
@@ -228,7 +218,7 @@
               </div>
               <p class="bulk-import-status" id="bulkImportStatus" role="status" aria-live="polite">Chọn tệp hoặc dán bảng rồi kiểm tra.</p>
               <div class="bulk-import-preview" id="bulkImportPreview" hidden>
-                <div class="bulk-preview-heading"><strong id="bulkPreviewSummary">Bản xem trước</strong><small>Dòng lỗi sẽ bị bỏ qua.</small></div>
+                <div class="bulk-preview-heading"><strong id="bulkPreviewSummary">Bản xem trước</strong></div>
                 <div class="bulk-preview-table-wrap"><table class="bulk-preview-table"><thead><tr><th>Dòng</th><th>Diễn viên / phim</th><th>Kiểm tra</th></tr></thead><tbody id="bulkPreviewRows"></tbody></table></div>
                 <div class="bulk-import-commit-row"><button class="primary-btn" id="commitBulkImportBtn" type="button" disabled>Nhập các thẻ hợp lệ</button><span id="bulkCommitHint">Chưa có dữ liệu sẵn sàng.</span></div>
               </div>
@@ -260,7 +250,7 @@
         <span class="collection-result-count" id="collectionResultCount" aria-live="polite">0 phim · 0 thẻ phù hợp</span>
       </div>
 
-      <div class="empty-state" id="emptyState"><div>✧</div><h3>Thư viện còn trống</h3><p>Mở thẻ để bắt đầu.</p><button class="secondary-btn" id="emptyOpenBtn">Mở thẻ đầu tiên</button></div><div class="collection-sets" id="collectionSets"></div>
+      <div class="empty-state" id="emptyState"><div>✧</div><h3>Thư viện còn trống</h3><button class="secondary-btn" id="emptyOpenBtn">Mở thẻ đầu tiên</button></div><div class="collection-sets" id="collectionSets"></div>
     </section>
     </section>
 
@@ -270,16 +260,19 @@
         <div class="showcase-heading">
           <p class="eyebrow left-eyebrow">STARRY RARE GALLERY</p>
           <h2>Phần <em>trưng bày</em></h2>
-          <p class="showcase-intro">Những thẻ cấp LR trở lên xuất hiện tại đây. Thẻ ở giữa nằm phía trước; hai thẻ hai bên lùi phía sau và được che một phần. Cứ mỗi 3,5 giây, thẻ bên trái tiến vào trung tâm và vòng trưng bày tiếp tục luân phiên.</p>
         </div>
-        <div class="showcase-summary">
-          <span>THẺ ĐỦ ĐIỀU KIỆN · LR / EX / SP</span>
-          <strong><span id="showcaseCount">0</span> thẻ</strong>
-        </div>
-        <div class="showcase-stage">
-          <div class="showcase-track" id="showcaseTrack" aria-live="off"></div>
-        </div>
-        <p class="showcase-empty" id="showcaseStatus" aria-live="polite">Đang tải thẻ trưng bày…</p>
+        <section class="showcase-section-block" aria-labelledby="showcaseRareTitle">
+          <div class="showcase-tier-heading"><h3 id="showcaseRareTitle">LR <em>· EX</em></h3></div>
+          <div class="showcase-summary"><span>LR / EX</span><strong><span id="showcaseCountRare">0</span> thẻ</strong></div>
+          <div class="showcase-stage"><div class="showcase-track" id="showcaseTrackRare" aria-live="off"></div></div>
+          <p class="showcase-empty" id="showcaseStatusRare" aria-live="polite" hidden></p>
+        </section>
+        <section class="showcase-section-block" aria-labelledby="showcaseSPTitle">
+          <div class="showcase-tier-heading"><h3 id="showcaseSPTitle">SP</h3></div>
+          <div class="showcase-summary"><span>SP</span><strong><span id="showcaseCountSP">0</span> thẻ</strong></div>
+          <div class="showcase-stage"><div class="showcase-track" id="showcaseTrackSP" aria-live="off"></div></div>
+          <p class="showcase-empty" id="showcaseStatusSP" aria-live="polite" hidden></p>
+        </section>
       </section>
     </section>
 
@@ -293,7 +286,7 @@
           <span class="upgrade-card-count" id="upgradeCardCount">0 thẻ có thể nâng sao</span>
         </div>
         <div class="upgrade-card-selector" id="upgradeCardSelector" aria-label="Chọn thẻ chính để nâng sao"></div>
-        <div class="upgrade-no-cards" id="upgradeNoCards" hidden><span>✧</span><h3>Chưa có thẻ nào trong bộ sưu tập</h3><p>Mở thẻ để bắt đầu.</p><button class="secondary-btn" id="upgradeOpenCardsBtn" type="button">Mở thẻ</button></div>
+        <div class="upgrade-no-cards" id="upgradeNoCards" hidden><span>✧</span><h3>Chưa có thẻ nào trong bộ sưu tập</h3><button class="secondary-btn" id="upgradeOpenCardsBtn" type="button">Mở thẻ</button></div>
         <div class="upgrade-workbench" id="upgradeWorkbench" hidden>
           <div class="upgrade-workbench-heading"><div><p class="upgrade-eyebrow">CURRENTLY SELECTED</p><h3 id="upgradeSelectedCardTitle">Chọn một thẻ</h3><p id="upgradeSelectedCardMeta">Phim · độ hiếm · số lượng</p></div><span class="upgrade-workbench-mark" aria-hidden="true">✦</span></div>
           <div class="upgrade-animation-stage" id="upgradeAnimationStage" data-phase="idle" data-stars="1" aria-live="polite">
@@ -306,7 +299,7 @@
               <span class="ascension-preview-stars" id="upgradePreviewStars">★</span>
             </div>
             <div class="upgrade-animation-sigil" id="upgradeAnimationSigil" aria-hidden="true">✧</div>
-            <div class="upgrade-animation-copy"><strong id="upgradeAnimationTitle">Tinh quang đang chờ</strong><span id="upgradeAnimationMessage">Chọn thao tác nâng sao để bắt đầu nghi thức.</span></div>
+            <div class="upgrade-animation-copy"><strong id="upgradeAnimationTitle">Tinh quang đang chờ</strong><span id="upgradeAnimationMessage"></span></div>
             <span class="upgrade-animation-sparks" aria-hidden="true">✦ · ✧ · ✦</span>
           </div>
                   <section class="card-upgrade-panel" id="cardUpgradePanel" hidden aria-labelledby="cardUpgradeTitle">
@@ -315,8 +308,8 @@
             <div class="upgrade-current-stat"><span>⭐ SAO</span><strong id="upgradeStarsDisplay">1★</strong></div>
           </div>
           <section class="upgrade-subsection" aria-labelledby="upgradeStarTitle">
-            <div class="upgrade-subsection-heading"><h4 id="upgradeStarTitle">⭐ Nâng sao</h4><span class="upgrade-pill">Có thể trượt</span></div>
-            <p class="upgrade-description" id="upgradeStarRule">Mỗi lần thử có tỉ lệ cố định; phôi vẫn mất khi thất bại.</p>
+            <div class="upgrade-subsection-heading"><h4 id="upgradeStarTitle">⭐ Nâng sao</h4></div>
+            <p class="upgrade-description" id="upgradeStarRule" hidden></p>
             <button class="primary-btn upgrade-action-btn" id="upgradeStarBtn" type="button">Đập sao</button>
           </section>
         </section>
@@ -325,7 +318,6 @@
 
         <section class="effect-lab" id="effectLab" aria-labelledby="effectLabTitle">
           <div class="effect-lab-heading"><div>
-            <p class="eyebrow left-eyebrow">CINEMATIC WORKSHOP · PREVIEW ONLY</p>
             <h3 id="effectLabTitle">Phòng thử <em>hiệu ứng</em></h3>
             
           </div><span class="effect-lab-stamp" aria-hidden="true">✦ LAB</span></div>
@@ -345,7 +337,7 @@
               <button class="effect-lab-button secondary" id="effectLabUpgradeBtn" type="button">★ Thử nâng sao</button>
             </div>
           </div>
-          <p class="effect-lab-status" id="effectLabStatus" role="status" aria-live="polite">Mô phỏng · Không tiêu hao vé hoặc thẻ.</p>
+          <p class="effect-lab-status" id="effectLabStatus" role="status" aria-live="polite"></p>
           <div class="stage effect-lab-stage" id="effectLabStage" data-lab-phase="idle" data-lab-stars="1" aria-label="Khu vực xem trước hoạt ảnh">
             <div class="stage-glow"></div><div class="card-wrap effect-lab-card-wrap">
               <div class="card card-back effect-lab-card-back" id="effectLabCardBack" aria-label="Mặt sau thẻ xem trước">
@@ -354,10 +346,10 @@
               <article class="card character-card effect-lab-character-card hidden" id="effectLabCharacterCard" aria-label="Thẻ xem trước hiệu ứng">
                 <div class="rarity-overlay" aria-hidden="true"></div>
                 <div class="card-art effect-lab-card-art" id="effectLabCardArt"><div class="art-orbit"></div><div class="art-symbol">✧</div><div class="art-caption">STARRY PREVIEW</div><div class="portrait-initials">星光</div><div class="art-subtitle">星光 · STARRY</div></div>
-                <div class="card-info"><div class="card-rarity" id="effectLabTierLabel">UR · ULTRA RARE</div><h2 id="effectLabCardName">Thẻ xem thử</h2><p class="chinese-name">星光</p><p class="card-movie">Cinematic effect preview</p><div class="card-meta"><span>Mô phỏng</span><span>Không tiêu hao</span></div></div>
+                <div class="card-info"><div class="card-rarity" id="effectLabTierLabel">UR · ULTRA RARE</div><h2 id="effectLabCardName">Thẻ xem thử</h2><p class="chinese-name">星光</p><p class="card-movie">Cinematic effect preview</p></div>
                 <div class="card-edge"></div><span class="effect-lab-star-badge" id="effectLabStarBadge">★ 1/5</span>
               </article>
-            </div><p class="reveal-hint effect-lab-hint" id="effectLabHint">Hiệu ứng sẽ xuất hiện tại đây.</p>
+            </div>
           </div>
         </section>
       </section>
@@ -382,27 +374,25 @@
               <button class="leaderboard-chip" type="button" data-rank-gender="male" aria-pressed="false">✧ Diễn viên nam</button>
             </div>
           </div>
-          <div class="leaderboard-rules" id="leaderboardRules" aria-live="polite">Điểm diễn viên được tính từ các thẻ thường; thẻ SP không tham gia công thức.</div>
+          <div id="leaderboardRules" hidden aria-live="polite"></div>
           <div class="leaderboard-podium" id="leaderboardPodium" aria-label="Ba vị trí dẫn đầu"></div>
           <p class="leaderboard-band-label leaderboard-top-ten-label" id="leaderboardTopTenLabel" hidden>TOP 10 · HẠNG 4–10</p>
           <ol class="leaderboard-list" id="leaderboardList" aria-label="Bảng xếp hạng diễn viên"></ol>
           <div class="leaderboard-empty" id="leaderboardEmpty" hidden>
             <span class="leaderboard-empty-star" aria-hidden="true">✧</span>
             <h3 id="leaderboardEmptyTitle">Chưa có đủ dữ liệu xếp hạng</h3>
-            <p id="leaderboardEmptyText">Chưa có dữ liệu xếp hạng.</p>
+            <p id="leaderboardEmptyText" hidden></p>
             <button class="secondary-btn" id="leaderboardAddCardsBtn" type="button">＋ Thêm / cập nhật thẻ</button>
           </div>
         </div>
         <div id="spPriceRankingPanel" hidden>
           <label class="leaderboard-search-wrap" for="spPriceSearch"><span aria-hidden="true">⌕</span><input id="spPriceSearch" type="search" placeholder="Tìm diễn viên SP…" autocomplete="off" aria-label="Tìm thẻ SP trong bảng giá" /></label>
-          <div class="leaderboard-rules">Xếp hạng riêng các thẻ SP theo giá USD từ cao xuống thấp. SP không được cộng điểm vào bảng xếp hạng diễn viên.</div>
           <div class="leaderboard-podium" id="spPricePodium" aria-label="Ba thẻ SP có giá cao nhất"></div>
           <p class="leaderboard-band-label" id="spPriceTopLabel" hidden>CÁC THẺ SP TIẾP THEO</p>
           <ol class="leaderboard-list" id="spPriceList" aria-label="Xếp hạng giá thẻ SP"></ol>
           <div class="leaderboard-empty" id="spPriceEmpty" hidden>
             <span class="leaderboard-empty-star" aria-hidden="true">✧</span>
             <h3>Chưa có thẻ SP được định giá</h3>
-            <p>Thêm thẻ SP và nhập giá USD trong mục Quản lý thẻ để xuất hiện tại đây.</p>
             <button class="secondary-btn" id="spPriceAddCardBtn" type="button">＋ Thêm thẻ SP</button>
           </div>
         </div>
@@ -429,7 +419,6 @@
       </section>
       <section class="info-card storage-usage-card" aria-labelledby="storageUsageTitle">
         <span>09</span><h3 id="storageUsageTitle">Dung lượng lưu trữ</h3>
-        <p class="storage-usage-intro">Theo dõi ảnh bạn tự thêm và dung lượng trình duyệt dành cho trò chơi trên thiết bị này.</p>
         <div class="storage-usage-grid">
           <div class="storage-usage-stat"><small>Ảnh đã lưu trong thẻ</small><strong id="storagePhotoCount">—</strong></div>
           <div class="storage-usage-stat"><small>Dung lượng ảnh (ước tính)</small><strong id="storagePhotoBytes">—</strong></div>
@@ -440,7 +429,6 @@
         <p class="storage-usage-caption" id="storageUsagePercent">Chưa có dữ liệu dung lượng.</p>
         <p class="storage-usage-estimate" id="storageMorePhotos">Đang chờ kiểm tra dung lượng…</p>
         <div class="storage-usage-actions"><button type="button" class="outline-btn" id="refreshStorageUsageBtn">↻ Kiểm tra lại</button><span id="storageUsageStatus" role="status" aria-live="polite"></span></div>
-        <p class="storage-usage-note">Số liệu dung lượng trình duyệt bao gồm dữ liệu của trò chơi và các dữ liệu khác cùng nguồn trên thiết bị, không chỉ riêng ảnh. Hạn mức do trình duyệt tự điều chỉnh; số ảnh có thể lưu thêm chỉ là ước tính. Tính năng này chỉ đọc số liệu, không xóa hay thay đổi ảnh và dữ liệu của bạn.</p>
       </section>
       <details class="credits-section">
     <summary>✦ Nguồn ảnh mẫu & giấy phép sử dụng</summary>
@@ -463,7 +451,7 @@
       </details>
     </section>
   </main>
-  <footer><span>星光卡册 · STARRY C-DRAMA CARDS</span><span>Made for C-drama lovers <b>✦</b></span></footer>
+  <footer><span>星光卡册 · STARRY C-DRAMA CARDS</span></footer>
 
   <dialog class="exchange-dialog" id="exchangeCardsDialog" aria-labelledby="exchangeDialogTitle">
     <div class="exchange-dialog-shell">
@@ -471,7 +459,6 @@
         <div><p class="targeted-summon-kicker">EXCHANGE · MOVIE TICKET</p><h2 id="exchangeDialogTitle">Đổi bản sao trùng lấy <em>vé phim</em></h2></div>
         <button class="detail-close exchange-close-btn" id="exchangeCloseBtn" type="button" aria-label="Đóng cửa sổ đổi thẻ">✕</button>
       </header>
-      <p class="exchange-dialog-note">Chọn tổng số bản sao theo bội số 5 (5, 10, 15…). Mỗi 5 bản sao đổi được 1 vé quay theo phim. Mỗi thẻ vẫn giữ lại ít nhất 1 bản gốc.</p>
       <label class="exchange-search-wrap" for="exchangeSearch"><span aria-hidden="true">⌕</span><input id="exchangeSearch" type="search" placeholder="Tìm diễn viên hoặc phim…" autocomplete="off" /></label>
       <div class="exchange-card-list" id="exchangeCardList" aria-label="Các bản sao thẻ có thể đổi"></div>
       <footer class="exchange-dialog-footer">
@@ -508,7 +495,7 @@
         <button class="primary-btn detail-upgrade-btn" id="detailUpgradeBtn" type="button" hidden>✧ Nâng sao thẻ này</button>
         <button class="primary-btn detail-favorite-btn" id="detailFavoriteBtn" type="button">♡ Thêm yêu thích</button>
         <button class="outline-btn danger-btn detail-delete-btn" id="detailDeleteBtn" type="button">⌫ Xóa thẻ vĩnh viễn</button>
-        <p class="detail-hint" id="detailHint">Hồ sơ này được đồng bộ với thẻ trong bộ sưu tập của bạn.</p>
+        <p class="detail-hint" id="detailHint" hidden></p>
       </div>
     </div>
   </dialog>
@@ -527,7 +514,6 @@
   <dialog class="photo-crop-dialog" id="photoCropDialog" aria-labelledby="photoCropTitle">
     <div class="photo-crop-shell">
       <header class="photo-crop-header"><div><p class="eyebrow left-eyebrow">PHOTO STUDIO</p><h2 id="photoCropTitle">Căn chỉnh ảnh thẻ</h2></div><button type="button" class="detail-close" id="photoCropCancelBtn" aria-label="Hủy chỉnh ảnh">✕</button></header>
-      <p class="photo-crop-help">Dùng thanh thu phóng và các thanh ngang/dọc để chọn phần ảnh muốn hiển thị trong khung thẻ.</p>
       <div class="photo-crop-preview"><canvas id="photoCropCanvas" width="320" height="400" aria-label="Ảnh xem trước sau khi cắt"></canvas></div>
       <div class="photo-crop-controls">
         <label for="photoCropZoom">Thu phóng <output id="photoCropZoomValue">1.00×</output><input id="photoCropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>

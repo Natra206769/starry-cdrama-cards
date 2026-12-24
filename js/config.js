@@ -16,15 +16,15 @@ const rarityInfo = {
   R:  {label:"R · RARE",           shortLabel:"Hiếm",          color:"#aab5c9", weight:685, luck:25,  revealDelay:700,  effect:"r",  toastPrefix:"✧ HIẾM! ",        art:["#67513f","#1c1a1b","#e6c69c"]},
   SR: {label:"SR · SUPER RARE",    shortLabel:"Siêu hiếm",     color:"#72b6ff", weight:180, luck:50,  revealDelay:980,  effect:"sr", toastPrefix:"✦ SIÊU HIẾM! ",   art:["#214b57","#101a25","#6ec6c2"]},
   SSR:{label:"SSR · SUPER RARE",   shortLabel:"Rất hiếm",      color:"#c18aff", weight:80,  luck:78,  revealDelay:1320, effect:"ssr",toastPrefix:"✦ RẤT HIẾM! ",    art:["#45415e","#171526","#b7a9ef"]},
-  UR: {label:"UR · ULTRA RARE",    shortLabel:"Cực hiếm",      color:"#ffca75", weight:22,  luck:88,  revealDelay:1450, effect:"ur", toastPrefix:"✨ HUYỀN THOẠI! ", art:["#5a3d29","#1b1520","#ffca75"]},
-  LR: {label:"LR · LEGENDARY RARE",shortLabel:"Huyền thoại",   color:"#ff5b6e", weight:30,  luck:94,  revealDelay:1750, effect:"lr", toastPrefix:"🔥 HUYỀN THOẠI! ", art:["#5e2736","#1b111c","#ff8493"]},
-  EX: {label:"EX · EXTRA RARE",   shortLabel:"Thần thoại",    color:"#35d399", weight:3,   luck:99,  revealDelay:2300, effect:"ex", toastPrefix:"🌿 THẦN THOẠI! ",  art:["#145b49","#0d211d","#a7f3d0"]},
-  SP: {label:"SP · SPECIAL",       shortLabel:"Đặc biệt",      color:"#ff85d4", weight:0,   luck:100, revealDelay:2700, effect:"sp", toastPrefix:"🌟 ĐẶC BIỆT! ",    art:["#682a67","#190f2b","#ff85d4"]}
+  UR: {label:"UR · ULTRA RARE",    shortLabel:"Cực hiếm",      color:"#ffca75", weight:28,  luck:88,  revealDelay:1450, effect:"ur", toastPrefix:"✨ HUYỀN THOẠI! ", art:["#5a3d29","#1b1520","#ffca75"]},
+  LR: {label:"LR · LEGENDARY RARE",shortLabel:"Huyền thoại",   color:"#ff5b6e", weight:18,  luck:94,  revealDelay:1750, effect:"lr", toastPrefix:"🔥 HUYỀN THOẠI! ", art:["#5e2736","#1b111c","#ff8493"]},
+  EX: {label:"EX · EXTRA RARE",   shortLabel:"Thần thoại",    color:"#35d399", weight:8,   luck:99,  revealDelay:2300, effect:"ex", toastPrefix:"🌿 THẦN THOẠI! ",  art:["#145b49","#0d211d","#a7f3d0"]},
+  SP: {label:"SP · SPECIAL",       shortLabel:"Đặc biệt",      color:"#ff85d4", weight:1,   luck:100, revealDelay:2700, effect:"sp", toastPrefix:"🌟 ĐẶC BIỆT! ",    art:["#682a67","#190f2b","#ff85d4"]}
 };
-// Tổng trọng số của sáu bậc thông thường là 1000. SP là nhánh đặc biệt, không nằm trong lượt rút thường.
+// Tổng trọng số của cả bảy bậc, bao gồm SP, là 1000.
 const TOTAL_RARITY_WEIGHT = 1000;
 
-// Pity: tăng tỉ lệ từ bậc SSR trở lên sau 10 lượt hụt; lượt hụt thứ 20 được bảo hiểm.
+// Pity: tăng tỉ lệ UR/LR/EX sau 10 lượt chưa nhận một trong các bậc này; lượt thứ 20 được bảo hiểm.
 const PITY_START_AFTER_MISSES = 10;
 const PITY_GUARANTEE_AFTER_MISSES = 20;
 

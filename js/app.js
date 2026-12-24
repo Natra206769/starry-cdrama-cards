@@ -25,7 +25,7 @@ applyUiPreferencesToPage();
 
 
 function showAppPage(pageName){
-  const allowed=["open","collection","upgrade","leaderboard","manager","info"];
+  const allowed=["open","collection","showcase","upgrade","leaderboard","manager","info"];
   const page=allowed.includes(pageName)?pageName:"open";
   document.querySelectorAll("[data-app-page]").forEach(section=>{
     const active=section.dataset.appPage===page;
@@ -41,6 +41,8 @@ function showAppPage(pageName){
   // own scroll area instead of moving the browser window.
   const activeSection=document.querySelector(`[data-app-page="${page}"]`);
   if(activeSection)activeSection.scrollTop=0;
+  if(page==="showcase")renderShowcase();
+  else stopShowcaseRotation();
   if(page==="leaderboard")renderLeaderboard();
   if(page==="upgrade")renderUpgradePage();
 }

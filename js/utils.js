@@ -21,8 +21,16 @@ function normalizedSearchKey(value){
 function isGenericCollectionTitle(value){
   return new Set(["bo suu tap chan dung","bo suu tap","chan dung su kien"]).has(normalizedSearchKey(value));
 }
-function displayStyleLabel(value){
-  return normalizedSearchKey(value)==="hien dai" ? "Chưa phân loại" : (String(value||"").trim()||"Chưa phân loại");
+function isSpecialCard(card){return String(card?.rarity||"").toUpperCase()==="SP";}
+function validBirthYear(value){
+  const year=Math.floor(Number(value));
+  return Number.isInteger(year)&&year>=1900&&year<=new Date().getFullYear()?year:null;
+}
+function formatUsdPrice(value){
+  const price=Number(value);
+  return Number.isFinite(price)&&price>0
+    ?new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(price)
+    :"Chưa đặt giá";
 }
 function getCharacterRelations(card){
   const targetName=normalizedSearchKey(card.name),targetMovie=normalizedSearchKey(card.movie);
@@ -51,7 +59,10 @@ function normalizeCard(card,fallback={}){
   result.symbol=result.symbol||result.icon||"✦";
   result.initials=result.initials||makeInitials(result.chinese,result.name);
   result.gender=result.gender||"other";
-  result.style=result.style||"Khác";
+  result.birthYear=validBirthYear(result.birthYear);
+  const price=Number(result.priceUsd);
+  result.priceUsd=Number.isFinite(price)&&price>0?Math.round(price*100)/100:null;
+  delete result.style;
   const savedRarity=String(result.rarity||"SR").toUpperCase();
   result.rarity=savedRarity==="N"?"R":(rarityInfo[savedRarity]?savedRarity:"SR");
   return result;

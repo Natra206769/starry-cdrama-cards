@@ -15,7 +15,7 @@ function buildPreview(photo,label){
   const img=document.createElement("img");img.src=photo;img.alt=label||"Ảnh xem trước";img.onerror=()=>{preview.innerHTML="";const span=document.createElement("span");span.textContent="Không tải được ảnh xem trước";preview.appendChild(span);};preview.appendChild(img);
 }
 function clearCharacterForm(){
-  closePhotoCrop();$("characterForm").reset();$("characterId").value="";$("fieldStyle").querySelectorAll("option[data-legacy-style]").forEach(option=>option.remove());$("fieldStyle").value="";$("fieldRarity").value="SSR";editingId=null;pendingPhotoData=null;cachedEditPhoto=null;
+  closePhotoCrop();$("characterForm").reset();$("characterId").value="";$("fieldRarity").value="SSR";syncCardFormRarity();editingId=null;pendingPhotoData=null;cachedEditPhoto=null;
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){
     const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}
   }
@@ -27,14 +27,8 @@ function editCharacter(id){
   editingId=id;cachedEditPhoto=card.photo||null;pendingPhotoData=null;
   $("characterId").value=id;$("fieldName").value=card.name||"";$("fieldChinese").value=card.chinese||"";$("fieldMovie").value=card.movie||"Bộ sưu tập chân dung";$("fieldRole").value=card.role||"";
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}}
-  $("fieldGender").value=card.gender||"female";
-  const styleSelect=$("fieldStyle");styleSelect.querySelectorAll("option[data-legacy-style]").forEach(option=>option.remove());
-  const savedStyle=card.style||"";
-  if(savedStyle&&!Array.from(styleSelect.options).some(option=>option.value===savedStyle)){
-    const legacyOption=document.createElement("option");legacyOption.value="__legacy__:"+savedStyle;legacyOption.textContent=savedStyle+" (dữ liệu cũ · cần phân loại)";legacyOption.dataset.legacyStyle="true";styleSelect.appendChild(legacyOption);
-  }
-  styleSelect.value=Array.from(styleSelect.options).some(option=>option.value===savedStyle)?savedStyle:(savedStyle?"__legacy__:"+savedStyle:"");
-  $("fieldRarity").value=card.rarity||"SR";$("fieldPhoto").value="";
+  $("fieldGender").value=card.gender||"female";$("fieldBirthYear").value=card.birthYear||"";$("fieldPriceUsd").value=card.priceUsd||"";
+  $("fieldRarity").value=card.rarity||"SR";syncCardFormRarity();$("fieldPhoto").value="";
   $("formTitle").textContent="Sửa thẻ: "+card.name;$("saveCharacterBtn").textContent="Lưu thay đổi";$("imageRequiredLabel").textContent="(để trống nếu giữ ảnh hiện tại)";$("photoStatus").textContent=card.photo?"Đang dùng ảnh của thẻ này. Chọn ảnh mới nếu muốn thay.":"Chưa có ảnh; bạn có thể thêm ở đây.";
   buildPreview(card.photo,card.name);$("characterForm").hidden=false;$("managerToggle").textContent="✎ Đang sửa thẻ";$("characterForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -63,7 +57,7 @@ function renderManagerList(forceRebuild=false){
   for(const card of entries){
     const row=document.createElement("article");
     row.className="manager-item"+(card._hidden?" is-hidden":"");
-    row.dataset.search=normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.style,card.rarity].filter(Boolean).join(" "));
+    row.dataset.search=normalizedSearchKey([card.name,card.chinese,card.birthYear,card.priceUsd,card.movie,card.role,card.rarity].filter(Boolean).join(" "));
     const thumb=document.createElement("div");thumb.className="manager-thumb";
     if(card.photo){
       const img=document.createElement("img");img.src=card.photo;img.alt="";img.loading="lazy";
@@ -71,7 +65,7 @@ function renderManagerList(forceRebuild=false){
     }else thumb.textContent=card.initials||"✦";
     const detail=document.createElement("div");detail.className="manager-item-detail";
     const title=document.createElement("strong");title.textContent=card.name;
-    const meta=document.createElement("small");meta.textContent=[card.movie,card.role,card.chinese,card.rarity,displayStyleLabel(card.style)].filter(Boolean).join(" · ");
+    const meta=document.createElement("small");meta.textContent=[card.rarity==="SP"?"SP · "+formatUsdPrice(card.priceUsd):card.movie,card.role,card.chinese,card.birthYear?"Sinh "+card.birthYear:null,card.rarity].filter(Boolean).join(" · ");
     const status=document.createElement("span");status.className="manager-status";status.textContent=card._hidden?"Đang ẩn":(card._builtIn?"Thẻ mẫu":"Thẻ của bạn");detail.append(title,meta,status);
     const actions=document.createElement("div");actions.className="manager-item-actions";
     const edit=document.createElement("button");edit.className="outline-btn compact-btn";edit.type="button";edit.textContent="Sửa";edit.addEventListener("click",()=>editCharacter(card.id));actions.appendChild(edit);
@@ -243,43 +237,65 @@ async function handleCharacterFormSubmit(event){
   saveButton.dataset.saving="true";saveButton.disabled=true;form.setAttribute("aria-busy","true");
   let previousManagerData=null,committed=false;
   try{
-    // Do not write an empty/default managerData while the existing IndexedDB data is still loading.
     if(window.managerDataReady)await window.managerDataReady;
-    const name=titleCaseName($("fieldName").value),movie=titleCaseName($("fieldMovie").value),role=titleCaseName($("fieldRole").value),style=$("fieldStyle").value;
-    $("fieldName").value=name;$("fieldMovie").value=movie;$("fieldRole").value=role;
-    if(!name||!movie){showToast("Hãy nhập tên diễn viên và tên phim / bộ sưu tập.");return;}
-    if(!style||style.startsWith("__legacy__:")){showToast("Thẻ này dùng phong cách ‘Hiện đại’ từ dữ liệu cũ. Hãy phân loại thành Thanh xuân vườn trường hoặc Công sở, nếu phù hợp; nếu không, chọn Cổ trang, Tiên hiệp, Dân quốc hoặc Khác.");return;}
-    if(!editingId&&!pendingPhotoData){showToast("Hãy chọn ảnh đại diện khi thêm thẻ mới.");return;}
-    if(!editingId){
-      const sameCard=characters.some(card=>normalizedSearchKey(card.name)===normalizedSearchKey(name)&&normalizedSearchKey(card.movie)===normalizedSearchKey(movie)&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===String($("fieldRarity").value||""));
-      if(sameCard&&!confirm(`Đã có thẻ ${name} · ${movie}${role?" · "+role:""} · ${$("fieldRarity").value}. Bạn vẫn muốn thêm một thẻ trùng thông tin?`))return;
+    const name=titleCaseName($("fieldName").value),rarity=$("fieldRarity").value;
+    const isSP=rarity==="SP";
+    const movie=isSP?"":titleCaseName($("fieldMovie").value);
+    const role=isSP?"":titleCaseName($("fieldRole").value);
+    const birthYear=validBirthYear($("fieldBirthYear").value);
+    const priceInput=Number($("fieldPriceUsd").value);
+    const priceUsd=Number.isFinite(priceInput)&&priceInput>0?Math.round(priceInput*100)/100:null;
+    $("fieldName").value=name;
+    if(!name||(!isSP&&!movie)){showToast(isSP?"Hãy nhập tên diễn viên.":"Hãy nhập tên diễn viên và tên phim / bộ sưu tập.");return;}
+    if(!birthYear){showToast("Hãy nhập năm sinh hợp lệ (từ 1900 đến năm hiện tại).");return;}
+    if(isSP&&!priceUsd){showToast("Thẻ SP bắt buộc phải có giá USD lớn hơn 0.");return;}
+    if(!isSP&&!pendingPhotoData&&!editingId){showToast("Hãy chọn ảnh đại diện khi thêm thẻ mới.");return;}
+    const actorKey=normalizedSearchKey(name);
+    const storedYear=validBirthYear(managerData.actorMetadata?.[actorKey]?.birthYear);
+    const existingYear=storedYear||characters.find(card=>normalizedSearchKey(card.name)===actorKey&&validBirthYear(card.birthYear))?.birthYear||null;
+    if(existingYear&&existingYear!==birthYear){
+      showToast("Năm sinh của "+name+" phải thống nhất ở tất cả biến thể: "+existingYear+".");
+      $("fieldBirthYear").value=String(existingYear);return;
     }
-    const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
+    const resolvedBirthYear=existingYear||birthYear;
+    if(!editingId&&!isSP){
+      const sameCard=characters.some(card=>!isSpecialCard(card)&&normalizedSearchKey(card.name)===actorKey&&normalizedSearchKey(card.movie)===normalizedSearchKey(movie)&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===rarity);
+      if(sameCard&&!confirm("Đã có thẻ "+name+" · "+movie+(role?" · "+role:"")+" · "+rarity+". Bạn vẫn muốn thêm một thẻ trùng thông tin?"))return;
+    }
+    if(!editingId&&isSP){
+      const sameSP=characters.some(card=>isSpecialCard(card)&&normalizedSearchKey(card.name)===actorKey);
+      if(sameSP&&!confirm("Đã có thẻ SP của "+name+". Bạn vẫn muốn thêm một phiên bản SP khác?"))return;
+    }
+    const wasEditing=Boolean(editingId),current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
     const changedPhoto=Boolean(pendingPhotoData);
-    const fields={name,chinese:$("fieldChinese").value.trim(),movie,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),...art};
-
-    // Copy only the small containers. Card objects and their image data remain shared references.
+    const fields={
+      name,chinese:$("fieldChinese").value.trim(),birthYear:resolvedBirthYear,
+      movie,role,gender:isSP?(current?.gender||"other"):$("fieldGender").value,
+      priceUsd:isSP?priceUsd:null,rarity,
+      initials:makeInitials($("fieldChinese").value,name),
+      photo:pendingPhotoData||current?.photo||"",
+      photoFallback:changedPhoto?null:(current?.photoFallback||null),...art
+    };
     previousManagerData=managerData;
-    managerData={...managerData,custom:[...managerData.custom],overrides:{...managerData.overrides}};
+    managerData={...managerData,custom:[...managerData.custom],overrides:{...managerData.overrides},actorMetadata:{...(managerData.actorMetadata||{}),[actorKey]:{birthYear:resolvedBirthYear}}};
     if(editingId){
       const customIndex=managerData.custom.findIndex(card=>card.id===editingId);
       if(customIndex>=0){
         const updated={...managerData.custom[customIndex],...fields,...(changedPhoto?{photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""}:{})};
-        delete updated.costume;managerData.custom[customIndex]=updated;
+        delete updated.costume;delete updated.style;managerData.custom[customIndex]=updated;
       }else{
         const updated={...(current||{}),...fields,...(changedPhoto?{photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""}:{})};
-        delete updated.costume;managerData.overrides[editingId]=updated;
+        delete updated.costume;delete updated.style;managerData.overrides[editingId]=updated;
       }
     }else{
       const randomId=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,10));
       managerData.custom.push({id:"card-"+randomId,...fields,photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""});
     }
-
     if(!(await persistManagerData())){managerData=previousManagerData;return;}
     committed=true;
     try{
       clearCharacterForm();rebuildCharacters();
-      showToast(wasEditing?"Đã cập nhật thẻ.":"Đã thêm thẻ mới vào phim "+movie+".");
+      showToast(wasEditing?"Đã cập nhật thẻ.":(isSP?"Đã thêm thẻ SP cho "+name+".":"Đã thêm thẻ mới vào phim "+movie+"."));
     }catch(renderError){
       console.error("Đã lưu thẻ nhưng không thể cập nhật giao diện:",renderError);
       showToast("Thẻ đã được lưu. Hãy tải lại trang nếu danh sách chưa cập nhật.");
@@ -292,6 +308,18 @@ async function handleCharacterFormSubmit(event){
     delete saveButton.dataset.saving;saveButton.disabled=false;form.removeAttribute("aria-busy");
   }
 }
+function syncCardFormRarity(){
+  const isSP=$("fieldRarity")?.value==="SP";
+  $("fieldPriceUsdWrap").hidden=!isSP;
+  $("spCardFormHint").hidden=!isSP;
+  $("movieFieldWrap").hidden=isSP;
+  $("roleFieldWrap").hidden=isSP;
+  $("genderFieldWrap").hidden=isSP;
+  $("fieldMovie").required=!isSP;
+  $("fieldPriceUsd").required=isSP;
+}
+$("fieldRarity").addEventListener("change",syncCardFormRarity);
+syncCardFormRarity();
 
 $("restoreDefaultsBtn").addEventListener("click",async()=>{
   if(!managerData.hidden.length&&!Object.keys(managerData.overrides).length&&!managerData.deleted.length){showToast("Các thẻ mẫu đang ở trạng thái ban đầu.");return;}

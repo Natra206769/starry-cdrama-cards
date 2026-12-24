@@ -255,11 +255,8 @@ async function handleCharacterFormSubmit(event){
     const actorKey=normalizedSearchKey(name);
     const storedYear=validBirthYear(managerData.actorMetadata?.[actorKey]?.birthYear);
     const existingYear=storedYear||characters.find(card=>normalizedSearchKey(card.name)===actorKey&&validBirthYear(card.birthYear))?.birthYear||null;
-    if(existingYear&&existingYear!==birthYear){
-      showToast("Năm sinh của "+name+" phải thống nhất ở tất cả biến thể: "+existingYear+".");
-      $("fieldBirthYear").value=String(existingYear);return;
-    }
-    const resolvedBirthYear=existingYear||birthYear;
+    // The actor-level year is authoritative; saving any card updates every variant.
+    const resolvedBirthYear=birthYear;
     if(!editingId&&!isSP){
       const sameCard=characters.some(card=>!isSpecialCard(card)&&normalizedSearchKey(card.name)===actorKey&&normalizedSearchKey(card.movie)===normalizedSearchKey(movie)&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===rarity);
       if(sameCard&&!confirm("Đã có thẻ "+name+" · "+movie+(role?" · "+role:"")+" · "+rarity+". Bạn vẫn muốn thêm một thẻ trùng thông tin?"))return;

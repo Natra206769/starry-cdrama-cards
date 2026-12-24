@@ -86,4 +86,4 @@
 
 /* V13.3 — remove the decorative center ring and extra white star-level frame from collection thumbnails. Keep each card tier's colored outer frame. */
 .mini-art::before{content:none!important;display:none!important;}
-.mini-card .mini-star-frame{display:none!important;}
+/* Keep the per-card star-level frame effects from upgrade.css visible in the collection. */

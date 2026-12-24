@@ -73,7 +73,7 @@ function renderUpgradeCardSelector(){
   const container=$("upgradeCardSelector");if(!container)return;
   container.replaceChildren();
   const query=normalizedSearchKey($("upgradeCardSearch")?.value||"");
-  const ownedCards=characters.filter(card=>(Number(state.owned[card.id])||0)>0)
+  const ownedCards=getCollectibleCharacters().filter(card=>(Number(state.owned[card.id])||0)>0)
     .sort((a,b)=>compareVietnamese(a.name,b.name)||compareVietnamese(a.movie,b.movie));
   const matching=ownedCards.filter(card=>normalizedSearchKey([card.name,card.chinese,card.movie,card.role,card.rarity].join(" ")).includes(query));
   $("upgradeCardCount").textContent=query?`${matching.length} / ${ownedCards.length} thẻ phù hợp`:`${ownedCards.length} thẻ có thể nâng sao`;
@@ -92,7 +92,7 @@ function renderUpgradeCardSelector(){
   if(query&&!matching.length){const noMatch=document.createElement("p");noMatch.className="upgrade-card-search-empty";noMatch.textContent="Không tìm thấy thẻ phù hợp với từ khóa này.";container.appendChild(noMatch);}
 }
 function renderUpgradePage(preferredId){
-  const ownedCards=characters.filter(card=>(Number(state.owned[card.id])||0)>0).sort((a,b)=>compareVietnamese(a.name,b.name)||compareVietnamese(a.movie,b.movie));
+  const ownedCards=getCollectibleCharacters().filter(card=>(Number(state.owned[card.id])||0)>0).sort((a,b)=>compareVietnamese(a.name,b.name)||compareVietnamese(a.movie,b.movie));
   if(preferredId&&ownedCards.some(card=>card.id===preferredId))currentUpgradeId=preferredId;
   if(!ownedCards.some(card=>card.id===currentUpgradeId))currentUpgradeId=ownedCards[0]?.id||null;
   const card=ownedCards.find(item=>item.id===currentUpgradeId)||null;

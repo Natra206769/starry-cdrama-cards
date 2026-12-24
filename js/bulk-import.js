@@ -32,6 +32,7 @@
   if(map.name===undefined||map.birthYear===undefined)throw Error("Cần có các cột “Tên diễn viên” và “Năm sinh”.");
   const src=matrix.slice(1).filter(r=>r.some(Boolean));if(src.length>500)throw Error("Mỗi lần chỉ nhập tối đa 500 dòng. Hãy chia tệp nhỏ hơn.");
   const existing=new Set((characters||[]).map(signature)),knownYears=new Map();
+  for(const [key,value] of Object.entries(managerData.actorMetadata||{})){const year=validBirthYear(value&&value.birthYear),normalized=normalizedSearchKey(key);if(normalized&&year)knownYears.set(normalized,year);}
   for(const card of characters||[]){const key=normalizedSearchKey(card.name),year=validBirthYear(card.birthYear);if(key&&year&&!knownYears.has(key))knownYears.set(key,year);}
   const seen=new Set(),batchYears=new Map(),batchSPNames=new Set();
   return src.map((cells,i)=>{

@@ -369,23 +369,42 @@
           <div><p class="eyebrow left-eyebrow">STARRY STAR RANKING</p><h2>Bảng xếp hạng <em>ngôi sao</em></h2></div>
           <div class="leaderboard-total"><span>✦</span><strong id="leaderboardActorCount">0</strong><small id="leaderboardCountLabel">diễn viên</small></div>
         </div>
-        <label class="leaderboard-search-wrap" for="leaderboardSearch"><span aria-hidden="true">⌕</span><input id="leaderboardSearch" type="search" placeholder="Tìm diễn viên…" autocomplete="off" aria-label="Tìm diễn viên trong bảng xếp hạng" /></label>
-        <div class="leaderboard-controls">
-          <div class="leaderboard-control-group" id="leaderboardGenderControls" role="group" aria-label="Phạm vi xếp hạng diễn viên">
-            <button class="leaderboard-chip active" type="button" data-rank-gender="all" aria-pressed="true">✦ Tổng thể</button>
-            <button class="leaderboard-chip" type="button" data-rank-gender="female" aria-pressed="false">✿ Diễn viên nữ</button>
-            <button class="leaderboard-chip" type="button" data-rank-gender="male" aria-pressed="false">✧ Diễn viên nam</button>
+        <div class="leaderboard-view-tabs" role="tablist" aria-label="Chọn bảng xếp hạng">
+          <button class="leaderboard-chip active" type="button" data-leaderboard-view="actors" role="tab" aria-selected="true">♛ Xếp hạng diễn viên</button>
+          <button class="leaderboard-chip" type="button" data-leaderboard-view="sp" role="tab" aria-selected="false">✧ Xếp hạng thẻ SP · USD</button>
+        </div>
+        <div id="actorRankingPanel">
+          <label class="leaderboard-search-wrap" for="leaderboardSearch"><span aria-hidden="true">⌕</span><input id="leaderboardSearch" type="search" placeholder="Tìm diễn viên…" autocomplete="off" aria-label="Tìm diễn viên trong bảng xếp hạng" /></label>
+          <div class="leaderboard-controls">
+            <div class="leaderboard-control-group" id="leaderboardGenderControls" role="group" aria-label="Phạm vi xếp hạng diễn viên">
+              <button class="leaderboard-chip active" type="button" data-rank-gender="all" aria-pressed="true">✦ Tổng thể</button>
+              <button class="leaderboard-chip" type="button" data-rank-gender="female" aria-pressed="false">✿ Diễn viên nữ</button>
+              <button class="leaderboard-chip" type="button" data-rank-gender="male" aria-pressed="false">✧ Diễn viên nam</button>
+            </div>
+          </div>
+          <div class="leaderboard-rules" id="leaderboardRules" aria-live="polite">Điểm diễn viên được tính từ các thẻ thường; thẻ SP không tham gia công thức.</div>
+          <div class="leaderboard-podium" id="leaderboardPodium" aria-label="Ba vị trí dẫn đầu"></div>
+          <p class="leaderboard-band-label leaderboard-top-ten-label" id="leaderboardTopTenLabel" hidden>TOP 10 · HẠNG 4–10</p>
+          <ol class="leaderboard-list" id="leaderboardList" aria-label="Bảng xếp hạng diễn viên"></ol>
+          <div class="leaderboard-empty" id="leaderboardEmpty" hidden>
+            <span class="leaderboard-empty-star" aria-hidden="true">✧</span>
+            <h3 id="leaderboardEmptyTitle">Chưa có đủ dữ liệu xếp hạng</h3>
+            <p id="leaderboardEmptyText">Chưa có dữ liệu xếp hạng.</p>
+            <button class="secondary-btn" id="leaderboardAddCardsBtn" type="button">＋ Thêm / cập nhật thẻ</button>
           </div>
         </div>
-        <div class="leaderboard-rules" id="leaderboardRules" aria-live="polite">Điểm diễn viên: 1 phim = P; từ 2 phim = P/N + N×hệ số. Điểm thẻ: R 3 · SR 5 · SSR 8 · SSR+ 11 · UR 15 · SP 20.</div>
-        <div class="leaderboard-podium" id="leaderboardPodium" aria-label="Ba vị trí dẫn đầu"></div>
-        <p class="leaderboard-band-label leaderboard-top-ten-label" id="leaderboardTopTenLabel" hidden>TOP 10 · HẠNG 4–10</p>
-        <ol class="leaderboard-list" id="leaderboardList" aria-label="Bảng xếp hạng"></ol>
-        <div class="leaderboard-empty" id="leaderboardEmpty" hidden>
-          <span class="leaderboard-empty-star" aria-hidden="true">✧</span>
-          <h3 id="leaderboardEmptyTitle">Chưa có đủ dữ liệu xếp hạng</h3>
-          <p id="leaderboardEmptyText">Chưa có dữ liệu xếp hạng.</p>
-          <button class="secondary-btn" id="leaderboardAddCardsBtn" type="button">＋ Thêm / cập nhật thẻ</button>
+        <div id="spPriceRankingPanel" hidden>
+          <label class="leaderboard-search-wrap" for="spPriceSearch"><span aria-hidden="true">⌕</span><input id="spPriceSearch" type="search" placeholder="Tìm diễn viên SP…" autocomplete="off" aria-label="Tìm thẻ SP trong bảng giá" /></label>
+          <div class="leaderboard-rules">Xếp hạng riêng các thẻ SP theo giá USD từ cao xuống thấp. SP không được cộng điểm vào bảng xếp hạng diễn viên.</div>
+          <div class="leaderboard-podium" id="spPricePodium" aria-label="Ba thẻ SP có giá cao nhất"></div>
+          <p class="leaderboard-band-label" id="spPriceTopLabel" hidden>CÁC THẺ SP TIẾP THEO</p>
+          <ol class="leaderboard-list" id="spPriceList" aria-label="Xếp hạng giá thẻ SP"></ol>
+          <div class="leaderboard-empty" id="spPriceEmpty" hidden>
+            <span class="leaderboard-empty-star" aria-hidden="true">✧</span>
+            <h3>Chưa có thẻ SP được định giá</h3>
+            <p>Thêm thẻ SP và nhập giá USD trong mục Quản lý thẻ để xuất hiện tại đây.</p>
+            <button class="secondary-btn" id="spPriceAddCardBtn" type="button">＋ Thêm thẻ SP</button>
+          </div>
         </div>
       </section>
     </section>
@@ -477,11 +496,11 @@
         <h2 id="detailName">Tên nhân vật</h2>
         <p class="detail-chinese" id="detailChinese"></p>
         <div class="detail-tags"><span id="detailGender"></span><span id="detailBirthYear"></span><span id="detailPriceUsd" hidden></span></div>
-        <div class="detail-profile-navigation" aria-label="Đi đến hồ sơ liên quan">
+        <div class="detail-profile-navigation" id="detailProfileNavigation" aria-label="Đi đến hồ sơ liên quan">
           <button type="button" class="outline-btn" id="detailOpenMovieBtn">▣ Xem trang phim</button>
           <button type="button" class="outline-btn" id="detailOpenActorBtn">✦ Hồ sơ diễn viên</button>
         </div>
-        <div class="detail-film-info"><p><span>Phim / bộ sưu tập</span><strong id="detailMovie"></strong></p><p><span>Vai diễn</span><strong id="detailRole"></strong></p></div><section class="detail-relations" id="detailRelations" aria-labelledby="detailRelationsTitle">
+        <div class="detail-film-info" id="detailFilmInfo"><p><span>Phim / bộ sưu tập</span><strong id="detailMovie"></strong></p><p><span>Vai diễn</span><strong id="detailRole"></strong></p></div><section class="detail-relations" id="detailRelations" aria-labelledby="detailRelationsTitle">
           <div class="detail-relations-intro"><p class="detail-relations-eyebrow">STARRY CONNECTIONS</p><h3 id="detailRelationsTitle">Mối liên kết</h3></div>
           <div class="detail-relation-groups" id="detailRelationGroups"></div>
         </section>

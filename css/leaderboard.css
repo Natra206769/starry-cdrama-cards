@@ -288,3 +288,15 @@
 .leaderboard-band-label[hidden]{display:none!important;}
 .leaderboard-entry.is-top-ten{border-color:#a78bfa55;background:linear-gradient(110deg,#a78bfa0d,#ffffff03);box-shadow:inset 3px 0 0 #a78bfa35;}
 .leaderboard-entry.is-top-ten .leaderboard-rank-badge{border-color:#b69aea70;background:#a78bfa12;color:#ddc9ff;}
+
+
+/* SP price leaderboard and separate board switch. */
+.leaderboard-view-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;}
+.leaderboard-view-tabs .leaderboard-chip{flex:0 0 auto;}
+.sp-price-entry{border-color:#ff85d44a;background:linear-gradient(120deg,#ff85d40b,#ffffff03);}
+.sp-price-entry .leaderboard-metric strong{color:#ffb5df;}
+.sp-price-entry.rank-1{border-color:#ff85d4a0;}
+@media(max-width:650px){
+  .leaderboard-view-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .leaderboard-view-tabs .leaderboard-chip{min-width:0;white-space:normal;line-height:1.4;}
+}

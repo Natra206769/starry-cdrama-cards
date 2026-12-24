@@ -1,9 +1,10 @@
 /* collection.js — Bộ sưu tập thẻ, tìm kiếm và liên kết phim/diễn viên. */
 let collectionMode="library";
 function collectionMatchesFilter(card){
+ if(isSpecialCard(card))return false;
  const owned=(Number(state.owned[card.id])||0)>0;if(collectionMode==="library"&&!owned)return false;
  const query=normalizedSearchKey($("collectionSearch")?.value||"");if(!query)return true;
- return normalizedSearchKey([card.movie,card.name,card.chinese,card.role,displayStyleLabel(card.style),card.rarity].filter(Boolean).join(" ")).includes(query);
+ return normalizedSearchKey([card.movie,card.name,card.chinese,card.role,card.birthYear,card.rarity].filter(Boolean).join(" ")).includes(query);
 }
 function syncCollectionControls(){
  document.querySelectorAll("[data-collection-mode]").forEach(button=>{const active=button.dataset.collectionMode===collectionMode;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});
@@ -14,13 +15,13 @@ function syncCollectionControls(){
 }
 function renderCollectionOverview(){
  const overview=$("collectionOverview");if(!overview)return;
- const ownedCards=characters.filter(card=>(Number(state.owned[card.id])||0)>0),sourceCards=collectionMode==="library"?ownedCards:characters;
+ const collectibleCards=getCollectibleCharacters(),ownedCards=collectibleCards.filter(card=>(Number(state.owned[card.id])||0)>0),sourceCards=collectionMode==="library"?ownedCards:collectibleCards;
  const movies=new Set(sourceCards.map(card=>String(card.movie||"").trim()).filter(movie=>movie&&!isGenericCollectionTitle(movie)));
- const actors=new Set(sourceCards.map(card=>normalizedSearchKey(card.name)).filter(Boolean)),uniqueOwned=ownedCards.length,completion=characters.length?Math.round(uniqueOwned/characters.length*100):0;
+ const actors=new Set(sourceCards.map(card=>normalizedSearchKey(card.name)).filter(Boolean)),uniqueOwned=ownedCards.length,completion=collectibleCards.length?Math.round(uniqueOwned/collectibleCards.length*100):0;
  const stats=[
   {label:collectionMode==="library"?"Phim trong thư viện":"Phim trong kho",value:movies.size},
   {label:collectionMode==="library"?"Diễn viên đã có":"Diễn viên trong kho",value:actors.size},
-  {label:collectionMode==="library"?"Thẻ trong thư viện":"Tổng biến thể thẻ",value:collectionMode==="library"?uniqueOwned:characters.length},
+  {label:collectionMode==="library"?"Thẻ trong thư viện":"Tổng biến thể thẻ",value:collectionMode==="library"?uniqueOwned:collectibleCards.length},
   {label:"Tiến độ sưu tầm",value:completion+"%"}
  ];
  overview.replaceChildren();for(const item of stats){const card=document.createElement("div");card.className="collection-stat-card";const label=document.createElement("span");label.textContent=item.label;const value=document.createElement("strong");value.textContent=String(item.value);card.append(label,value);overview.appendChild(card);}
@@ -37,8 +38,8 @@ function animateCollectionCard(article,afterAnimation){
 function renderCollection(){
  const container=$("collectionSets");if(!container)return;container.replaceChildren();syncCollectionControls();renderCollectionOverview();
  const grouped=new Map();
- for(const card of characters){const movie=String(card.movie||"Bộ sưu tập chân dung").trim().replace(/\s+/g," ")||"Bộ sưu tập chân dung";const key=normalizedSearchKey(movie);if(!grouped.has(key))grouped.set(key,{movie,cards:[]});grouped.get(key).cards.push(card);}
- const rarityOrder={SP:0,EX:1,LR:2,UR:3,SSR:4,SR:5,R:6},movieGroups=[...grouped.values()].sort((a,b)=>compareVietnamese(a.movie,b.movie));
+ for(const card of getCollectibleCharacters()){const movie=String(card.movie||"Bộ sưu tập chân dung").trim().replace(/\s+/g," ")||"Bộ sưu tập chân dung";const key=normalizedSearchKey(movie);if(!grouped.has(key))grouped.set(key,{movie,cards:[]});grouped.get(key).cards.push(card);}
+ const rarityOrder={EX:0,LR:1,UR:2,SSR:3,SR:4,R:5},movieGroups=[...grouped.values()].sort((a,b)=>compareVietnamese(a.movie,b.movie));
  let visibleCount=0,visibleMovies=0;
  for(const {movie,cards:allCards} of movieGroups){
   const cards=allCards.filter(collectionMatchesFilter).sort((a,b)=>(rarityOrder[a.rarity]??99)-(rarityOrder[b.rarity]??99)||compareVietnamese(a.name,b.name));if(!cards.length)continue;
@@ -61,7 +62,7 @@ function renderCollection(){
    const art=document.createElement("div");art.className="mini-art";const initials=document.createElement("strong");initials.textContent=card.initials||makeInitials(card.chinese,card.name);art.appendChild(initials);setCardImage(art,card,"mini-photo","Ảnh "+card.name+" trong "+movie);
    if(owned){const starProgress=getCardProgress(card.id);art.classList.add("star-art-level-"+starProgress.stars);const foil=document.createElement("span");foil.className="mini-star-art-overlay star-art-level-"+starProgress.stars;foil.setAttribute("aria-hidden","true");art.appendChild(foil);}
    article.appendChild(art);const countBadge=document.createElement("span");countBadge.className="mini-count";countBadge.textContent=owned?"×"+state.owned[card.id]:"✧ Chưa có";article.appendChild(countBadge);
-   const infoBox=document.createElement("div");infoBox.className="mini-info";const rarity=document.createElement("div");rarity.className="mini-rarity";rarity.textContent=card.rarity+" · "+displayStyleLabel(card.style).toUpperCase();const name=document.createElement("h3");name.textContent=card.name;const meta=document.createElement("p");meta.textContent=[card.role,card.chinese,genderLabel(card.gender)].filter(Boolean).join(" · ");infoBox.append(rarity,name,meta);
+   const infoBox=document.createElement("div");infoBox.className="mini-info";const rarity=document.createElement("div");rarity.className="mini-rarity";rarity.textContent=card.rarity;const name=document.createElement("h3");name.textContent=card.name;const meta=document.createElement("p");meta.textContent=[card.role,card.chinese,card.birthYear?"Sinh "+card.birthYear:null,genderLabel(card.gender)].filter(Boolean).join(" · ");infoBox.append(rarity,name,meta);
    if(owned){const progressData=getCardProgress(card.id),upgradeMark=document.createElement("small");upgradeMark.className="mini-upgrade-progress";upgradeMark.textContent="★".repeat(progressData.stars)+"☆".repeat(5-progressData.stars);upgradeMark.setAttribute("aria-label",progressData.stars+" sao");infoBox.appendChild(upgradeMark);}
    article.appendChild(infoBox);
    if(owned){const fav=document.createElement("button");fav.className="favorite-btn"+(state.favorites.includes(card.id)?" active":"");fav.textContent=state.favorites.includes(card.id)?"♥":"♡";fav.title=state.favorites.includes(card.id)?"Bỏ yêu thích":"Đánh dấu yêu thích";fav.setAttribute("aria-label",fav.title+" "+card.name);fav.addEventListener("click",event=>{event.stopPropagation();toggleFavorite(card.id);});article.appendChild(fav);}
@@ -69,7 +70,7 @@ function renderCollection(){
   }
   set.appendChild(grid);container.appendChild(set);
  }
- const ownedCount=characters.filter(card=>(Number(state.owned[card.id])||0)>0).length,query=String($("collectionSearch")?.value||"").trim(),empty=$("emptyState");
+ const ownedCount=getCollectibleCharacters().filter(card=>(Number(state.owned[card.id])||0)>0).length,query=String($("collectionSearch")?.value||"").trim(),empty=$("emptyState");
  const emptyTitle=empty.querySelector("h3"),emptyText=empty.querySelector("p"),emptyButton=$("emptyOpenBtn"),noOwnedLibrary=collectionMode==="library"&&ownedCount===0&&!query,showEmpty=visibleCount===0||noOwnedLibrary;empty.hidden=!showEmpty;
  if(noOwnedLibrary){emptyTitle.textContent="Thư viện còn trống";emptyText.textContent="Mở thẻ để bắt đầu.";if(emptyButton)emptyButton.hidden=false;}
  else if(visibleCount===0){emptyTitle.textContent="Không có thẻ phù hợp";emptyText.textContent="Thử từ khóa khác.";if(emptyButton)emptyButton.hidden=true;}

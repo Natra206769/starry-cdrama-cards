@@ -15,7 +15,7 @@ function buildShowcaseCard(card,slotClass){
   const article=document.createElement("article");
   article.className="mini-card showcase-card "+(slotClass||"");
   article.classList.add("rarity-"+rarityCssKey(rarity));
-  if(owned){
+  if(owned||isSpecialCard(card)){
     const progress=state.cardProgress&&state.cardProgress[card.id];
     const stars=Math.max(1,Math.min(5,Math.floor(Number(progress&&progress.stars)||1)));
     article.classList.add("owned-star-level-"+stars);
@@ -23,10 +23,10 @@ function buildShowcaseCard(card,slotClass){
     frame.className="mini-star-frame star-frame-"+stars;
     frame.setAttribute("aria-hidden","true");
     article.appendChild(frame);
-    article.addEventListener("click",()=>showCharacterDetails(card.id));
+    article.addEventListener("click",()=>showCharacterDetails(card.id,isSpecialCard(card)));
     article.setAttribute("role","button");
     article.setAttribute("tabindex","0");
-    article.setAttribute("aria-label","Xem thẻ "+card.name+", "+rarity+", "+stars+" sao");
+    article.setAttribute("aria-label",isSpecialCard(card)?"Xem thẻ SP "+card.name+", "+formatUsdPrice(card.priceUsd):"Xem thẻ "+card.name+", "+rarity+", "+stars+" sao");
     article.addEventListener("keydown",event=>{
       if((event.key==="Enter"||event.key===" ")&&event.target===article){
         event.preventDefault();
@@ -49,16 +49,13 @@ function buildShowcaseCard(card,slotClass){
   if(owned){
     const progress=state.cardProgress&&state.cardProgress[card.id];
     const stars=Math.max(1,Math.min(5,Math.floor(Number(progress&&progress.stars)||1)));
-    art.classList.add("star-art-level-"+stars);
-    const foil=document.createElement("span");
-    foil.className="mini-star-art-overlay star-art-level-"+stars;
-    foil.setAttribute("aria-hidden","true");
-    art.appendChild(foil);
+    if(owned)art.classList.add("star-art-level-"+stars);
+    if(owned){const foil=document.createElement("span");foil.className="mini-star-art-overlay star-art-level-"+stars;foil.setAttribute("aria-hidden","true");art.appendChild(foil);}
   }
   article.appendChild(art);
   const badge=document.createElement("span");
   badge.className="mini-count showcase-status";
-  badge.textContent=owned?"ĐÃ SỞ HỮU":"TRONG KHO";
+  badge.textContent=isSpecialCard(card)?"CHỈ TRƯNG BÀY":(owned?"ĐÃ SỞ HỮU":"TRONG KHO");
   article.appendChild(badge);
   const infoBox=document.createElement("div");
   infoBox.className="mini-info";
@@ -68,8 +65,9 @@ function buildShowcaseCard(card,slotClass){
   const name=document.createElement("h3");
   name.textContent=card.name||"Chưa đặt tên";
   const meta=document.createElement("p");
-  meta.textContent=[card.movie,card.role,card.chinese].filter(Boolean).join(" · ");
+  meta.textContent=isSpecialCard(card)?[card.chinese,card.birthYear?"Sinh "+card.birthYear:null].filter(Boolean).join(" · "):[card.movie,card.role,card.chinese,card.birthYear?"Sinh "+card.birthYear:null].filter(Boolean).join(" · ");
   infoBox.append(tier,name,meta);
+  if(isSpecialCard(card)){const price=document.createElement("strong");price.className="showcase-price";price.textContent=formatUsdPrice(card.priceUsd);infoBox.appendChild(price);}
   if(owned){
     const progress=state.cardProgress&&state.cardProgress[card.id];
     const stars=Math.max(1,Math.min(5,Math.floor(Number(progress&&progress.stars)||1)));

@@ -1,5 +1,5 @@
 /* rarity.js — Rarity weights and high-tier pity protection. */
-const PITY_RARITIES=new Set(["SSR","UR","LR","EX","SP"]);
+const PITY_RARITIES=new Set(["UR","LR","EX","SP"]);
 function isPityRarity(rarity){return PITY_RARITIES.has(String(rarity||"").toUpperCase());}
 function renderRarityControls(){
  const select=$("fieldRarity"),legend=$("rarityLegend");
@@ -34,7 +34,7 @@ function renderRarityOdds(){
  let hint="";
  if(!characters.some(card=>isPityRarity(card.rarity)))hint="Kho chưa có thẻ hiếm.";
  else{const misses=typeof getConsecutiveRareMisses==="function"?getConsecutiveRareMisses():0,rarePct=available.filter(item=>isPityRarity(item.rarity)).reduce((sum,item)=>sum+item.weight,0)/total*100;
-  hint=misses>=PITY_GUARANTEE_AFTER_MISSES-1?"Thẻ hiếm: 100% lượt kế tiếp.":misses>=PITY_START_AFTER_MISSES?"Thẻ hiếm: "+rarePct.toLocaleString("vi-VN",{maximumFractionDigits:2})+"% · hụt "+misses+".":"Bảo hiểm: "+misses+"/"+PITY_START_AFTER_MISSES+" lượt hụt.";
+  hint=misses>=PITY_GUARANTEE_AFTER_MISSES-1?"Bảo hiểm UR+: lượt kế tiếp chắc chắn.":misses>=PITY_START_AFTER_MISSES?"UR+: "+rarePct.toLocaleString("vi-VN",{maximumFractionDigits:2})+"% · hụt "+misses+".":"Bảo hiểm UR+: "+misses+"/"+PITY_GUARANTEE_AFTER_MISSES+" lượt hụt.";
  }
  target.textContent="Tỉ lệ: "+odds.join(" · ")+" · "+hint;
 }

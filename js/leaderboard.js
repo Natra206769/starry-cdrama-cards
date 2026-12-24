@@ -1,6 +1,7 @@
-/* leaderboard.js — Actor rankings use the complete system catalog, never player ownership. */
-let leaderboardGender = "all";
-const MAX_LEADERBOARD_ENTRIES = 100;
+/* leaderboard.js — Actor points excluding SP + dedicated SP USD price ranking. */
+let leaderboardGender="all";
+let leaderboardView="actors";
+const MAX_LEADERBOARD_ENTRIES=100;
 
 function leaderboardTextKey(value){return normalizedSearchKey(String(value||"").trim());}
 function leaderboardMovieTitle(card){const title=String(card.movie||"").trim();return title&&!isGenericCollectionTitle(title)?title:"";}
@@ -19,16 +20,17 @@ function leaderboardDistinctCards(cards){
 }
 function rarityPoints(card){
   const rarity=String(card.rarity||"R").toUpperCase();
-  if(rarity==="SP")return 20;
   return leaderboardRarityPoints[rarity]??3;
 }
 
 function buildActorRankingData(){
   const byName=new Map();
   for(const card of characters){
+    if(isSpecialCard(card))continue;
     const key=leaderboardTextKey(card.name);if(!key)continue;
-    if(!byName.has(key))byName.set(key,{key,name:String(card.name||"").trim(),cards:[],genderCounts:{male:0,female:0},movies:new Set()});
+    if(!byName.has(key))byName.set(key,{key,name:String(card.name||"").trim(),cards:[],genderCounts:{male:0,female:0},movies:new Set(),birthYear:validBirthYear(card.birthYear)});
     const actor=byName.get(key);actor.cards.push(card);
+    if(!actor.birthYear&&validBirthYear(card.birthYear))actor.birthYear=validBirthYear(card.birthYear);
     const movie=leaderboardMovieTitle(card);
     if(movie)actor.movies.add(leaderboardTextKey(movie));
   }
@@ -41,16 +43,11 @@ function buildActorRankingData(){
     actor.cardCount=actor.systemCards.length;
     // Bonus per film: 1–2 films = 0; 3–4 = 0.5; 5–9 = 0.75; 10+ = 1.
     actor.filmBonusPerFilm=actor.filmCount>=10?1:actor.filmCount>=5?0.75:actor.filmCount>=3?0.5:0;
-    actor.spCardCount=actor.systemCards.filter(card=>String(card.rarity||"R").toUpperCase()==="SP").length;
-    actor.spBonusPoints=actor.spCardCount*2;
-    // Base score = P for one film; otherwise P / N + N × the applicable per-film bonus.
-    // Add +2 for every SP card only after the base actor formula has been calculated.
-    const baseBeautyScore=actor.filmCount===1
+    actor.beautyScore=actor.filmCount===1
       ?actor.catalogCardPoints
       :actor.filmCount>1
         ?(actor.catalogCardPoints/actor.filmCount)+(actor.filmCount*actor.filmBonusPerFilm)
         :0;
-    actor.beautyScore=baseBeautyScore+actor.spBonusPoints;
     return actor;
   });
 }
@@ -80,21 +77,6 @@ function makeLeaderboardAvatar(item){
   }
   return avatar;
 }
-function showLeaderboardCardImage(item,imageSrc){
-  const source=leaderboardAvatarSource(item);
-  const src=imageSrc||source?.src;
-  if(!src){showToast("Thẻ này chưa có ảnh để hiển thị.");return;}
-  let dialog=$("leaderboardImageLightbox");
-  if(!dialog){
-    dialog=document.createElement("dialog");dialog.id="leaderboardImageLightbox";dialog.className="leaderboard-image-lightbox";
-    const image=document.createElement("img");image.id="leaderboardImageLightboxPhoto";image.alt="";image.decoding="async";image.draggable=false;
-    dialog.appendChild(image);
-    dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
-    document.body.appendChild(dialog);
-  }
-  const image=$("leaderboardImageLightboxPhoto");image.alt="Ảnh thẻ nhân vật của "+item.name;image.src=src;
-  if(!dialog.open)dialog.showModal();
-}
 function leaderboardOpenEntry(item){const firstCard=(item.systemCards||item.cards||[])[0];openActorProfile(firstCard||item.name);}
 function makeLeaderboardEntry(item,rank,podium=false){
   const element=document.createElement(podium?"article":"li");
@@ -109,7 +91,8 @@ function makeLeaderboardEntry(item,rank,podium=false){
   avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();leaderboardOpenEntry(item);}});
   const identity=document.createElement("div");identity.className="leaderboard-identity";
   const name=document.createElement("strong");name.textContent=item.name;
-  identity.append(name);
+  const meta=document.createElement("small");meta.textContent=item.birthYear?"Sinh năm "+item.birthYear:"";
+  identity.append(name,meta);
   const metric=document.createElement("div");metric.className="leaderboard-metric";
   const score=document.createElement("strong"),label=document.createElement("span");
   score.textContent=item.beautyScore.toLocaleString("vi-VN",{maximumFractionDigits:2});
@@ -119,9 +102,29 @@ function makeLeaderboardEntry(item,rank,podium=false){
   element.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();leaderboardOpenEntry(item);}});
   return element;
 }
+function makeSPPriceEntry(card,rank,podium=false){
+  const element=document.createElement(podium?"article":"li");
+  element.className="leaderboard-entry sp-price-entry rank-"+rank+(podium?" is-podium":"");
+  element.tabIndex=0;element.setAttribute("role","button");
+  element.setAttribute("aria-label","Hạng "+rank+": thẻ SP "+card.name+", giá "+formatUsdPrice(card.priceUsd));
+  const badge=document.createElement("span");badge.className="leaderboard-rank-badge";badge.textContent=rank===1?"✧ "+rank:String(rank).padStart(2,"0");
+  const avatar=makeLeaderboardAvatar({name:card.name,systemCards:[card]});
+  avatar.classList.add("leaderboard-avatar-zoom");
+  const identity=document.createElement("div");identity.className="leaderboard-identity";
+  const name=document.createElement("strong");name.textContent=card.name;
+  const meta=document.createElement("small");meta.textContent=[card.chinese,card.birthYear?"Sinh năm "+card.birthYear:null].filter(Boolean).join(" · ");
+  identity.append(name,meta);
+  const metric=document.createElement("div");metric.className="leaderboard-metric";
+  const price=document.createElement("strong");price.textContent=formatUsdPrice(card.priceUsd);
+  const label=document.createElement("span");label.textContent="GIÁ THẺ SP · USD";
+  metric.append(price,label);element.append(badge,avatar,identity,metric);
+  const open=()=>showCharacterDetails(card.id,true);
+  element.addEventListener("click",open);
+  element.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
+  return element;
+}
 
-function renderLeaderboard(){
-  const page=$("page-leaderboard");if(!page)return;
+function renderActorLeaderboard(){
   const podium=$("leaderboardPodium"),list=$("leaderboardList"),empty=$("leaderboardEmpty"),topTenLabel=$("leaderboardTopTenLabel");
   podium.replaceChildren();list.replaceChildren();podium.hidden=true;list.hidden=true;if(topTenLabel)topTenLabel.hidden=true;
   document.querySelectorAll("[data-rank-gender]").forEach(button=>{
@@ -133,11 +136,11 @@ function renderLeaderboard(){
   const sorted=matches.slice(0,MAX_LEADERBOARD_ENTRIES);
   $("leaderboardActorCount").textContent=String(sorted.length);
   $("leaderboardCountLabel").textContent="diễn viên · top 100";
-  $("leaderboardRules").textContent="Điểm diễn viên: 1 phim = P; từ 2 phim = P/N + N×điểm cộng mỗi phim (1–2 phim: 0; 3–4: 0,5; 5–9: 0,75; từ 10: 1). P = tổng điểm thẻ, N = số phim. Điểm thẻ: R 3 · SR 5 · SSR 8 · UR 11 · LR 15 · EX 20 · SP 20. Sau công thức điểm diễn viên, mỗi thẻ SP được cộng thêm 2 điểm thưởng.";
+  $("leaderboardRules").textContent="Điểm diễn viên: 1 phim = P; từ 2 phim = P/N + N×điểm cộng mỗi phim (1–2 phim: 0; 3–4: 0,5; 5–9: 0,75; từ 10: 1). P = tổng điểm thẻ thường, N = số phim. SP không tham gia điểm diễn viên.";
   empty.hidden=sorted.length>0;
   if(!sorted.length){
     $("leaderboardEmptyTitle").textContent=query?"Không tìm thấy kết quả phù hợp":"Chưa có dữ liệu diễn viên để tính điểm";
-    $("leaderboardEmptyText").textContent=query?"Thử từ khóa khác hoặc xóa nội dung tìm kiếm.":"Hãy gắn tên phim cụ thể vào thẻ trong kho. Thứ hạng dùng toàn bộ dữ liệu hệ thống, không phải thẻ bạn sở hữu.";
+    $("leaderboardEmptyText").textContent=query?"Thử từ khóa khác hoặc xóa nội dung tìm kiếm.":"Hãy gắn tên phim cụ thể vào thẻ trong kho. Thứ hạng dùng toàn bộ dữ liệu thẻ thường, không phải thẻ bạn sở hữu.";
     return;
   }
   if(sorted.length>=3){
@@ -149,6 +152,42 @@ function renderLeaderboard(){
     list.hidden=false;sorted.forEach((item,index)=>list.appendChild(makeLeaderboardEntry(item,index+1,false)));
   }
 }
+function renderSPPriceLeaderboard(){
+  const podium=$("spPricePodium"),list=$("spPriceList"),empty=$("spPriceEmpty"),topLabel=$("spPriceTopLabel");
+  podium.replaceChildren();list.replaceChildren();podium.hidden=true;list.hidden=true;if(topLabel)topLabel.hidden=true;
+  const query=leaderboardTextKey($("spPriceSearch")?.value||"");
+  const matches=characters.filter(card=>isSpecialCard(card)&&Number(card.priceUsd)>0&&
+    (!query||leaderboardTextKey([card.name,card.chinese].join(" ")).includes(query)))
+    .sort((a,b)=>(Number(b.priceUsd)||0)-(Number(a.priceUsd)||0)||compareVietnamese(a.name,b.name));
+  const sorted=matches.slice(0,MAX_LEADERBOARD_ENTRIES);
+  $("leaderboardActorCount").textContent=String(sorted.length);
+  $("leaderboardCountLabel").textContent="thẻ SP · xếp theo USD";
+  empty.hidden=sorted.length>0;
+  if(!sorted.length)return;
+  if(sorted.length>=3){
+    podium.hidden=false;list.hidden=sorted.length<=3;if(topLabel)topLabel.hidden=sorted.length<=3;
+    const top=sorted.slice(0,3),displayOrder=[top[1],top[0],top[2]];
+    displayOrder.forEach(card=>podium.appendChild(makeSPPriceEntry(card,sorted.indexOf(card)+1,true)));
+    sorted.slice(3).forEach((card,index)=>list.appendChild(makeSPPriceEntry(card,index+4,false)));
+  }else{
+    list.hidden=false;sorted.forEach((card,index)=>list.appendChild(makeSPPriceEntry(card,index+1,false)));
+  }
+}
+function renderLeaderboard(){
+  const page=$("page-leaderboard");if(!page)return;
+  const actorPanel=$("actorRankingPanel"),spPanel=$("spPriceRankingPanel");
+  if(actorPanel)actorPanel.hidden=leaderboardView!=="actors";
+  if(spPanel)spPanel.hidden=leaderboardView!=="sp";
+  document.querySelectorAll("[data-leaderboard-view]").forEach(button=>{
+    const active=button.dataset.leaderboardView===leaderboardView;
+    button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
+  });
+  if(leaderboardView==="sp")renderSPPriceLeaderboard();
+  else renderActorLeaderboard();
+}
+for(const button of document.querySelectorAll("[data-leaderboard-view]"))button.addEventListener("click",()=>{leaderboardView=button.dataset.leaderboardView==="sp"?"sp":"actors";renderLeaderboard();});
 for(const button of document.querySelectorAll("[data-rank-gender]"))button.addEventListener("click",()=>{leaderboardGender=button.dataset.rankGender;renderLeaderboard();});
 $("leaderboardSearch")?.addEventListener("input",renderLeaderboard);
+$("spPriceSearch")?.addEventListener("input",renderLeaderboard);
 $("leaderboardAddCardsBtn").addEventListener("click",()=>{showAppPage("manager");startAddCharacter();});
+$("spPriceAddCardBtn")?.addEventListener("click",()=>{showAppPage("manager");startAddCharacter();$("fieldRarity").value="SP";syncCardFormRarity();});

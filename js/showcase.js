@@ -1,4 +1,4 @@
-/* showcase.js — Trưng bày luân phiên các thẻ từ cấp LR trở lên. */
+/* showcase.js — Carousel luân phiên các thẻ từ cấp LR trở lên. */
 let showcaseRotationTimer=0;
 let showcaseTransitionTimer=0;
 let showcaseVisibleCards=[];
@@ -90,8 +90,7 @@ function chooseNextShowcaseCard(){
   const pool=getShowcasePool();
   const visibleIds=new Set(showcaseVisibleCards.map(card=>card.id));
   const candidates=pool.filter(card=>!visibleIds.has(card.id));
-  const choices=candidates.length?candidates:pool;
-  return choices[Math.floor(Math.random()*choices.length)]||null;
+  return candidates[Math.floor(Math.random()*candidates.length)]||null;
 }
 
 function advanceShowcase(){
@@ -99,24 +98,43 @@ function advanceShowcase(){
   const track=$("showcaseTrack");
   if(!page||!page.classList.contains("active")||!track||showcaseVisibleCards.length!==3)return;
   if(document.visibilityState==="hidden"||track.dataset.rotating==="1")return;
-  const next=chooseNextShowcaseCard();
-  if(!next)return;
+  const pool=getShowcasePool();
+  if(pool.length<3)return;
   track.dataset.rotating="1";
   const [leftCard,centerCard,rightCard]=Array.from(track.children);
-  leftCard.classList.add("showcase-exit-left");
+  if(pool.length===3){
+    /* Khi chỉ có đúng ba thẻ, cả ba tiếp tục xoay vòng mà không tạo thẻ trùng. */
+    leftCard.classList.remove("showcase-slot-left");
+    leftCard.classList.add("showcase-slot-center");
+    centerCard.classList.remove("showcase-slot-center");
+    centerCard.classList.add("showcase-slot-right");
+    rightCard.classList.remove("showcase-slot-right");
+    rightCard.classList.add("showcase-slot-left");
+    showcaseTransitionTimer=window.setTimeout(()=>{
+      track.replaceChildren(rightCard,leftCard,centerCard);
+      showcaseVisibleCards=[showcaseVisibleCards[2],showcaseVisibleCards[0],showcaseVisibleCards[1]];
+      track.dataset.rotating="0";
+      showcaseTransitionTimer=0;
+    },760);
+    return;
+  }
+  const next=chooseNextShowcaseCard();
+  if(!next){track.dataset.rotating="0";return;}
+  leftCard.classList.remove("showcase-slot-left");
+  leftCard.classList.add("showcase-slot-center");
   centerCard.classList.remove("showcase-slot-center");
-  centerCard.classList.add("showcase-slot-left");
+  centerCard.classList.add("showcase-slot-right");
   rightCard.classList.remove("showcase-slot-right");
-  rightCard.classList.add("showcase-slot-center");
-  const entering=buildShowcaseCard(next,"showcase-enter-right");
-  track.appendChild(entering);
+  rightCard.classList.add("showcase-exit-right");
+  const entering=buildShowcaseCard(next,"showcase-enter-left");
+  track.insertBefore(entering,leftCard);
   window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
-    entering.classList.remove("showcase-enter-right");
-    entering.classList.add("showcase-slot-right");
+    entering.classList.remove("showcase-enter-left");
+    entering.classList.add("showcase-slot-left");
   }));
   showcaseTransitionTimer=window.setTimeout(()=>{
-    leftCard.remove();
-    showcaseVisibleCards=[showcaseVisibleCards[1],showcaseVisibleCards[2],next];
+    rightCard.remove();
+    showcaseVisibleCards=[next,showcaseVisibleCards[0],showcaseVisibleCards[1]];
     track.dataset.rotating="0";
     showcaseTransitionTimer=0;
   },760);
@@ -151,8 +169,8 @@ function renderShowcase(){
   });
   status.textContent=pool.length<3
     ?"Đang có "+pool.length+"/3 thẻ phù hợp. Thêm thẻ LR trở lên để trưng bày đủ ba vị trí."
-    :"Các thẻ LR, EX và SP được chọn luân phiên tự động.";
-  if(pool.length>=3&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    showcaseRotationTimer=window.setInterval(advanceShowcase,5200);
+    :"Cứ mỗi 3,5 giây, thẻ bên trái tiến vào trung tâm và ba vị trí tiếp tục luân phiên.";
+  if(pool.length>=3){
+    showcaseRotationTimer=window.setInterval(advanceShowcase,3500);
   }
 }

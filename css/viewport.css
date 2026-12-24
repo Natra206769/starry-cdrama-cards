@@ -153,3 +153,54 @@ main {
     font-size:16px !important;
   }
 }
+
+
+/* Keep touch phones in portrait gameplay; landscape is covered by a rotate-back notice. */
+.portrait-orientation-guard {
+  display: none;
+}
+@media screen and (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+  .portrait-orientation-guard {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(24px, env(safe-area-inset-top, 0px)) 28px max(24px, env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    background: radial-gradient(ellipse at 50% 35%, #29243d 0, #111322 48%, #080a12 100%);
+    color: #f4e8d2;
+    text-align: center;
+    pointer-events: auto;
+  }
+  .portrait-orientation-guard__content {
+    width: min(100%, 360px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+  }
+  .portrait-orientation-guard__icon {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    border: 1px solid #e7c58c88;
+    border-radius: 22px;
+    color: #e7c58c;
+    font-size: 37px;
+    line-height: 1;
+    box-shadow: 0 0 35px #e7c58c20, inset 0 0 22px #e7c58c10;
+  }
+  .portrait-orientation-guard__content strong {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .portrait-orientation-guard__content span {
+    color: #b9bbca;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+}

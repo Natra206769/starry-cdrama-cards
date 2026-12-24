@@ -33,11 +33,16 @@ function normalizeManagerData(saved){
     const clean=normalizeSavedNameFields({...card});
     if(needsRarityMigration)migrateLegacyRarity(clean,fromRaritySchemaVersion);
     else normalizeStoredRarity(clean);
-    delete clean.costume;delete clean.quote;
+    delete clean.costume;delete clean.quote;delete clean.style;
+    clean.birthYear=validBirthYear(clean.birthYear);
+    const usd=Number(clean.priceUsd);clean.priceUsd=Number.isFinite(usd)&&usd>0?Math.round(usd*100)/100:null;
     return clean;
   };
   const overrides=raw.overrides&&typeof raw.overrides==="object"
     ?Object.fromEntries(Object.entries(raw.overrides).map(([id,card])=>[id,normalizeManagedCard(card)])):{};
+  const actorMetadata=raw.actorMetadata&&typeof raw.actorMetadata==="object"&&!Array.isArray(raw.actorMetadata)
+    ?Object.fromEntries(Object.entries(raw.actorMetadata).map(([key,value])=>[normalizedSearchKey(key),{birthYear:validBirthYear(value&&value.birthYear)}]).filter(([key,value])=>key&&value.birthYear))
+    :{};
   const movieMetadata=raw.movieMetadata&&typeof raw.movieMetadata==="object"&&!Array.isArray(raw.movieMetadata)?raw.movieMetadata:{};
   const rawPreferences=raw.moviePreferences&&typeof raw.moviePreferences==="object"&&!Array.isArray(raw.moviePreferences)?raw.moviePreferences:{};
   const moviePreferences=Object.fromEntries(Object.entries(rawPreferences).map(([key,value])=>[String(key),{
@@ -50,7 +55,7 @@ function normalizeManagerData(saved){
     raritySchemaVersion:RARITY_SCHEMA_VERSION,
     custom:Array.isArray(raw.custom)?raw.custom.map(normalizeManagedCard):[],
     overrides,hidden:Array.isArray(raw.hidden)?raw.hidden:[],deleted:Array.isArray(raw.deleted)?raw.deleted:[],
-    movieMetadata,moviePreferences,collectionPresets
+    actorMetadata,movieMetadata,moviePreferences,collectionPresets
   };
 }
 async function readManagerData(){
@@ -72,9 +77,19 @@ async function persistManagerData(){
 }
 function rebuildCharacters(){
   characters=baseCharacters.filter(card=>!managerData.hidden.includes(card.id)&&!managerData.deleted.includes(card.id)).map(base=>normalizeCard({...base,...(managerData.overrides[base.id]||{})},base)).concat(managerData.custom.map(card=>normalizeCard(card)));
+  const yearByActor=new Map(Object.entries(managerData.actorMetadata||{}).map(([key,value])=>[normalizedSearchKey(key),validBirthYear(value&&value.birthYear)]).filter(([key,year])=>key&&year));
+  for(const card of characters){
+    const key=normalizedSearchKey(card.name);
+    if(key&&!yearByActor.has(key)&&validBirthYear(card.birthYear))yearByActor.set(key,validBirthYear(card.birthYear));
+  }
+  for(const card of characters){
+    const year=yearByActor.get(normalizedSearchKey(card.name));
+    if(year)card.birthYear=year;
+  }
+  managerData.actorMetadata=Object.fromEntries([...yearByActor.entries()].map(([key,birthYear])=>[key,{birthYear}]));
   const activeIds=new Set(characters.map(card=>card.id));let changed=false;
   for(const id of Object.keys(state.owned)){if(!activeIds.has(id)){delete state.owned[id];changed=true;}}
-  const favoriteCount=state.favorites.length;state.favorites=state.favorites.filter(id=>activeIds.has(id));if(state.favorites.length!==favoriteCount)changed=true;
+  const favoriteCount=state.favorites.length;state.favorites=state.favorites.filter(id=>activeIds.has(id)&&!isSpecialCard(characters.find(card=>card.id===id)));if(state.favorites.length!==favoriteCount)changed=true;
   if(changed)saveState();
   renderCollection();updateStats();renderManagerList(true);renderTargetMovieOptions();renderRarityOdds();
   for(const fieldId of Object.keys(AUTOCOMPLETE_CONFIG||{})){if($(fieldId)&&$(fieldId).value.trim())renderAutocomplete(fieldId);}

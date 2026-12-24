@@ -60,6 +60,7 @@
     </nav>
 
     <section class="app-page active" id="page-open" data-app-page="open">
+    <header class="home-game-title"><h1>STARRY CARDS</h1></header>
     <section class="gacha-layout">
       <aside class="side-note">
         <div class="note-icon">☯</div>
@@ -185,7 +186,7 @@
           <input id="characterId" type="hidden" />
           <div class="form-grid">
             <div class="form-field autocomplete-field"><label for="fieldName">Tên diễn viên *</label><div class="autocomplete-control"><input id="fieldName" maxlength="60" placeholder="Ví dụ: Điền Hi Vi" required aria-autocomplete="list" aria-controls="fieldNameSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldNameSuggestions" role="listbox" aria-label="Tên diễn viên đã có" hidden></div></div><small class="field-suggestion-note" id="fieldNameSuggestionNote" aria-live="polite" hidden></small></div>
-            <label>Năm sinh *<input id="fieldBirthYear" type="number" inputmode="numeric" min="1900" max="2026" step="1" placeholder="Ví dụ: 1997" required /></label>
+            <label>Năm sinh *<input id="fieldBirthYear" type="number" inputmode="numeric" min="1900" max="2026" step="1" placeholder="Ví dụ: 1997" required /><small class="field-suggestion-note">Cập nhật tại một thẻ sẽ đồng bộ năm sinh cho mọi thẻ cùng diễn viên.</small></label>
             <label>Tên tiếng Trung<input id="fieldChinese" maxlength="30" placeholder="Ví dụ: 田曦薇" /></label>
             <div class="form-field autocomplete-field wide-field" id="movieFieldWrap"><label for="fieldMovie">Tên phim / bộ sưu tập *</label><div class="autocomplete-control"><input id="fieldMovie" maxlength="100" placeholder="Ví dụ: Trục Ngọc" required aria-autocomplete="list" aria-controls="fieldMovieSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldMovieSuggestions" role="listbox" aria-label="Phim và bộ sưu tập đã có" hidden></div></div><small class="field-suggestion-note" id="fieldMovieSuggestionNote" aria-live="polite" hidden></small></div>
             <div class="form-field autocomplete-field" id="roleFieldWrap"><label for="fieldRole">Vai diễn trong phim</label><div class="autocomplete-control"><input id="fieldRole" maxlength="80" placeholder="Ví dụ: Tạ Chinh" aria-autocomplete="list" aria-controls="fieldRoleSuggestions" aria-expanded="false" /><div class="field-suggestions" id="fieldRoleSuggestions" role="listbox" aria-label="Vai diễn đã có" hidden></div></div><small class="field-suggestion-note" id="fieldRoleSuggestionNote" aria-live="polite" hidden></small></div>
@@ -263,12 +264,14 @@
         </div>
         <section class="showcase-section-block" aria-labelledby="showcaseRareTitle">
           <div class="showcase-tier-heading"><h3 id="showcaseRareTitle">LR <em>· EX</em></h3></div>
+          <p class="showcase-description">Những phiên bản LR và EX hiếm nhất trong kho thẻ.</p>
           <div class="showcase-summary"><span>LR / EX</span><strong><span id="showcaseCountRare">0</span> thẻ</strong></div>
           <div class="showcase-stage"><div class="showcase-track" id="showcaseTrackRare" aria-live="off"></div></div>
           <p class="showcase-empty" id="showcaseStatusRare" aria-live="polite" hidden></p>
         </section>
         <section class="showcase-section-block" aria-labelledby="showcaseSPTitle">
           <div class="showcase-tier-heading"><h3 id="showcaseSPTitle">SP</h3></div>
+          <p class="showcase-description">Các thẻ SP đặc biệt, được định giá riêng bằng USD.</p>
           <div class="showcase-summary"><span>SP</span><strong><span id="showcaseCountSP">0</span> thẻ</strong></div>
           <div class="showcase-stage"><div class="showcase-track" id="showcaseTrackSP" aria-live="off"></div></div>
           <p class="showcase-empty" id="showcaseStatusSP" aria-live="polite" hidden></p>
@@ -483,8 +486,7 @@
         <h2 id="detailName">Tên nhân vật</h2>
         <p class="detail-chinese" id="detailChinese"></p>
         <div class="detail-tags"><span id="detailGender"></span><span id="detailBirthYear"></span><span id="detailPriceUsd" hidden></span></div>
-        <div class="detail-profile-navigation" id="detailProfileNavigation" aria-label="Đi đến hồ sơ liên quan">
-          <button type="button" class="outline-btn" id="detailOpenMovieBtn">▣ Xem trang phim</button>
+        <div class="detail-profile-navigation" id="detailProfileNavigation" aria-label="Hồ sơ diễn viên">
           <button type="button" class="outline-btn" id="detailOpenActorBtn">✦ Hồ sơ diễn viên</button>
         </div>
         <div class="detail-film-info" id="detailFilmInfo"><p><span>Phim / bộ sưu tập</span><strong id="detailMovie"></strong></p><p><span>Vai diễn</span><strong id="detailRole"></strong></p></div><section class="detail-relations" id="detailRelations" aria-labelledby="detailRelationsTitle">

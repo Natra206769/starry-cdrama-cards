@@ -66,6 +66,7 @@ function restoreTicketState(saved){
   return true;
 }
 function getConsecutiveRareMisses(){return ticketState?Math.max(0,Math.floor(Number(ticketState.missedRareDraws)||0)):0;}
+function isImmersiveRevealRarity(rarity){const rank={R:1,SR:2,SSR:3,UR:4,LR:5,EX:6,SP:7};return (rank[String(rarity||"").toUpperCase()]||0)>=rank.LR;}
 function recordPityResult(rarity){
   if(!ticketState)return;
   const hasRareCards=Array.isArray(characters)&&characters.some(card=>isPityRarity(card.rarity));
@@ -223,6 +224,8 @@ function revealSingleCard(card,ticketKind="random"){
   if(!consumed){drawAnimationInProgress=false;updateDrawControls();return false;}
   if(ticketKind==="random")recordPityResult(card.rarity);
   drawAnimationInProgress=true;updateDrawControls();
+  const immersiveReveal=isImmersiveRevealRarity(card.rarity);
+  if(immersiveReveal)document.body.classList.add("high-tier-reveal-active");
   const stage=document.querySelector(".stage");
   stage.style.setProperty("--rarity",rarityInfo[card.rarity]?.color||rarityInfo.SR.color);
   const openingClasses=Object.keys(rarityInfo).map(rarity=>"opening-rarity-"+rarityCssKey(rarity));
@@ -237,8 +240,12 @@ function revealSingleCard(card,ticketKind="random"){
     const rewardedMovies=rewardNewMovieCompletions(new Map([[completionBefore.key,completionBefore.complete]]));
     saveState();renderCollection();updateStats();
     $("luckLabel").textContent=card.rarity;$("luckBar").style.width=info.luck+"%";$("againBtn").hidden=false;
-    drawAnimationInProgress=false;updateDrawControls();
-    showToast(info.toastPrefix+card.name+" · "+card.movie+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành phim +15 vé: "+rewardedMovies.join(", "):""));
+    const finishReveal=()=>{
+      if(immersiveReveal)document.body.classList.remove("high-tier-reveal-active");
+      drawAnimationInProgress=false;updateDrawControls();
+      showToast(info.toastPrefix+card.name+" · "+card.movie+(isDuplicate?" · bản trùng":"")+(rewardedMovies.length?" · Hoàn thành phim +15 vé: "+rewardedMovies.join(", "):""));
+    };
+    if(immersiveReveal)window.setTimeout(finishReveal,2300);else finishReveal();
   },revealDelay);
   return true;
 }
@@ -300,6 +307,8 @@ function openThreeCards(){
   const rarityRank={R:1,SR:2,SSR:3,UR:4,LR:5,EX:6,SP:7};
   const orderedPulled=pulled.map((card,index)=>({card,index})).sort((a,b)=>rarityRank[b.card.rarity]-rarityRank[a.card.rarity]||a.index-b.index).map(item=>item.card);
   const highlight=orderedPulled[0],seen=new Map();
+  const immersiveReveal=isImmersiveRevealRarity(highlight.rarity);
+  if(immersiveReveal)document.body.classList.add("high-tier-reveal-active");
   const results=orderedPulled.map(card=>{
     const previous=(Number(state.owned[card.id])||0)+(seen.get(card.id)||0);
     seen.set(card.id,(seen.get(card.id)||0)+1);

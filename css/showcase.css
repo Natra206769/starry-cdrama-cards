@@ -110,3 +110,21 @@
  .showcase-section-kicker{font-size:8px;letter-spacing:1.4px;margin-bottom:7px;}
  .showcase-section-description{font-size:11px;line-height:1.7;padding:0 5px;}
 }
+
+
+/* Layered showcase: the featured card sits centered in front of both side cards. */
+.showcase-track:before{aspect-ratio:1.06;}
+.showcase-card{border-radius:14px;}
+.showcase-card.showcase-slot-center{left:25%;top:0;width:50%;z-index:5;transform:translate3d(0,0,0) scale(1);}
+.showcase-card.showcase-slot-left{left:1%;top:32%;width:43%;z-index:2;transform:translate3d(0,0,0) scale(.96);}
+.showcase-card.showcase-slot-right{left:56%;top:32%;width:43%;z-index:2;transform:translate3d(0,0,0) scale(.96);}
+.showcase-card.showcase-exit-right{left:120%;top:32%;}
+.showcase-card.showcase-enter-left{left:-60%;top:32%;}
+@media(max-width:650px){
+  .showcase-track:before{aspect-ratio:1.06;}
+  .showcase-card.showcase-slot-center{left:25%;width:50%;}
+  .showcase-card.showcase-slot-left{left:0;top:32%;width:44%;}
+  .showcase-card.showcase-slot-right{left:56%;top:32%;width:44%;}
+  .showcase-card.showcase-exit-right{top:32%;}
+  .showcase-card.showcase-enter-left{top:32%;}
+}

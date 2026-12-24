@@ -380,7 +380,7 @@ function renderBatchResults(results){
     const rarity=document.createElement("p");rarity.className="batch-rarity";rarity.textContent=info.label;
     const name=document.createElement("h3");name.textContent=card.name;
     const movie=document.createElement("p");movie.className="batch-movie";movie.textContent=card.movie;
-    const role=document.createElement("p");role.className="batch-role";role.textContent=[card.role,card.birthYear?"Sinh năm "+card.birthYear:null].filter(Boolean).join(" · ")||"Thẻ phim";
+    const role=document.createElement("p");role.className="batch-role";role.textContent=[card.role,card.birthYear?"Sinh năm "+card.birthYear:"Năm sinh chưa cập nhật"].filter(Boolean).join(" · ")||"Thẻ phim";
     const copy=document.createElement("span");copy.className="batch-copy"+(result.duplicate?" is-duplicate":"");copy.textContent=result.duplicate?"↻ Trùng · ×"+result.copyNumber:"✦ Mới sở hữu";
     content.append(rarity,name,movie,role,copy);article.appendChild(content);grid.appendChild(article);
   }

@@ -18,11 +18,13 @@ function buildShowcaseCard(card,slotClass){
   if(owned||isSpecialCard(card)){
     const progress=state.cardProgress&&state.cardProgress[card.id];
     const stars=Math.max(1,Math.min(5,Math.floor(Number(progress&&progress.stars)||1)));
-    article.classList.add("owned-star-level-"+stars);
-    const frame=document.createElement("span");
-    frame.className="mini-star-frame star-frame-"+stars;
-    frame.setAttribute("aria-hidden","true");
-    article.appendChild(frame);
+    if(owned){
+      article.classList.add("owned-star-level-"+stars);
+      const frame=document.createElement("span");
+      frame.className="mini-star-frame star-frame-"+stars;
+      frame.setAttribute("aria-hidden","true");
+      article.appendChild(frame);
+    }
     article.addEventListener("click",()=>showCharacterDetails(card.id,isSpecialCard(card)));
     article.setAttribute("role","button");
     article.setAttribute("tabindex","0");
@@ -30,7 +32,7 @@ function buildShowcaseCard(card,slotClass){
     article.addEventListener("keydown",event=>{
       if((event.key==="Enter"||event.key===" ")&&event.target===article){
         event.preventDefault();
-        showCharacterDetails(card.id);
+        showCharacterDetails(card.id,isSpecialCard(card));
       }
     });
   }

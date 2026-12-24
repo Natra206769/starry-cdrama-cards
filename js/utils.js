@@ -35,9 +35,9 @@ function formatUsdPrice(value){
 }
 function getCharacterRelations(card){
   const targetName=normalizedSearchKey(card.name),targetMovie=normalizedSearchKey(card.movie);
-  const sameActor=characters.filter(other=>other.id!==card.id&&targetName&&normalizedSearchKey(other.name)===targetName);
+  const sameActor=characters.filter(other=>!isSpecialCard(other)&&other.id!==card.id&&targetName&&normalizedSearchKey(other.name)===targetName);
   const coStars=!isGenericCollectionTitle(card.movie)&&targetMovie
-    ?characters.filter(other=>other.id!==card.id&&normalizedSearchKey(other.movie)===targetMovie&&normalizedSearchKey(other.name)!==targetName)
+    ?characters.filter(other=>!isSpecialCard(other)&&other.id!==card.id&&normalizedSearchKey(other.movie)===targetMovie&&normalizedSearchKey(other.name)!==targetName)
     :[];
   return {sameActor,coStars};
 }

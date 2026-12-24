@@ -25,7 +25,7 @@ function startAddCharacter(){clearCharacterForm();$("characterForm").hidden=fals
 function editCharacter(id){
   const card=getAnyCharacter(id);if(!card)return;
   editingId=id;cachedEditPhoto=card.photo||null;pendingPhotoData=null;
-  $("characterId").value=id;$("fieldName").value=card.name||"";$("fieldChinese").value=card.chinese||"";$("fieldMovie").value=card.movie||"Bộ sưu tập chân dung";$("fieldRole").value=card.role||"";
+  $("characterId").value=id;$("fieldName").value=card.name||"";$("fieldChinese").value=card.chinese||"";$("fieldMovie").value=isSpecialCard(card)?"":(card.movie||"Bộ sưu tập chân dung");$("fieldRole").value=card.role||"";
   for(const fieldId of ["fieldName","fieldMovie","fieldRole"]){const config=AUTOCOMPLETE_CONFIG[fieldId];if(config){closeAutocomplete(fieldId);const note=$(config.noteId);note.textContent="";note.classList.remove("has-match");}}
   $("fieldGender").value=card.gender||"female";$("fieldBirthYear").value=card.birthYear||"";$("fieldPriceUsd").value=card.priceUsd||"";
   $("fieldRarity").value=card.rarity||"SR";syncCardFormRarity();$("fieldPhoto").value="";
@@ -320,6 +320,7 @@ function syncCardFormRarity(){
   $("genderFieldWrap").hidden=isSP;
   $("fieldMovie").required=!isSP;
   $("fieldPriceUsd").required=isSP;
+  if($("imageRequiredLabel"))$("imageRequiredLabel").textContent=isSP?"(không bắt buộc với SP)":(editingId?"(để trống nếu giữ ảnh hiện tại)":"(bắt buộc khi thêm)");
 }
 $("fieldRarity").addEventListener("change",syncCardFormRarity);
 syncCardFormRarity();

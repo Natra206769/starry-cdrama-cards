@@ -47,6 +47,7 @@
    if(name.length>60)errors.push("Tên diễn viên quá 60 ký tự.");if(movie.length>100)errors.push("Tên phim quá 100 ký tự.");if(role.length>80)errors.push("Vai diễn quá 80 ký tự.");if(chinese.length>30)errors.push("Tên tiếng Trung quá 30 ký tự.");
    if(!isSP&&!gender)errors.push("Giới tính không hợp lệ.");
    if(!rarity)errors.push("Độ hiếm phải là R/SR/SSR/UR/LR/EX/SP.");
+   if(isSP&&!chinese)errors.push("Thẻ SP cần có tên diễn viên bằng tiếng Trung.");
    if(isSP&&!priceUsd)errors.push("Thẻ SP bắt buộc có giá USD lớn hơn 0.");
    if(photo.error)errors.push(photo.error);
    const actorKey=normalizedSearchKey(name),expectedYear=knownYears.get(actorKey)||batchYears.get(actorKey);
@@ -94,7 +95,12 @@
   if(!confirm("XÁC NHẬN NHẬP HÀNG LOẠT\n\nSẽ thêm: "+add.length+" thẻ\nBỏ qua vì lỗi: "+bad+"\nBỏ qua vì trùng: "+dupes+"\n\nKhông thay thế dữ liệu sưu tầm hiện có. Tiếp tục?"))return;
   const previous=JSON.parse(JSON.stringify(managerData));
   try{
-   for(const item of add){const c=item.card;managerData.custom.push({id:newId(),...c,initials:makeInitials(c.chinese,c.name),symbol:"✦",...makeArt(c.rarity),photoFallback:null,...(c.photo?{photoCredit:"Ảnh từ URL nhập hàng loạt",photoLicense:"Không khai báo",photoSource:c.photo}:{photoCredit:"",photoLicense:"",photoSource:""})});}
+   managerData.actorMetadata={...(managerData.actorMetadata||{})};
+   for(const item of add){
+    const c=item.card,key=normalizedSearchKey(c.name);
+    if(key&&!managerData.actorMetadata[key])managerData.actorMetadata[key]={birthYear:c.birthYear};
+    managerData.custom.push({id:newId(),...c,initials:makeInitials(c.chinese,c.name),symbol:"✦",...makeArt(c.rarity),photoFallback:null,...(c.photo?{photoCredit:"Ảnh từ URL nhập hàng loạt",photoLicense:"Không khai báo",photoSource:c.photo}:{photoCredit:"",photoLicense:"",photoSource:""})});
+   }
    if(!await persistManagerData()){managerData=normalizeManagerData(previous);status("Lưu thất bại. Dữ liệu cũ được giữ nguyên; thử chia tệp nhỏ hơn.","error");return;}
    rebuildCharacters();const count=add.length;$b("bulkImportText").value="";$b("bulkImportFile").value="";rows=[];sourceCount=0;render();status("Đã nhập thành công "+count+" thẻ. Dữ liệu sở hữu và thẻ có sẵn được giữ nguyên.","ready");showToast("Đã nhập "+count+" thẻ hàng loạt.");
   }catch(e){managerData=normalizeManagerData(previous);status(e.message||"Có lỗi khi nhập; dữ liệu cũ chưa bị thay đổi.","error");}

@@ -22,6 +22,7 @@ function isGenericCollectionTitle(value){
   return new Set(["bo suu tap chan dung","bo suu tap","chan dung su kien"]).has(normalizedSearchKey(value));
 }
 function isSpecialCard(card){return String(card?.rarity||"").toUpperCase()==="SP";}
+function getCollectibleCharacters(){return characters.filter(card=>!isSpecialCard(card));}
 function validBirthYear(value){
   const year=Math.floor(Number(value));
   return Number.isInteger(year)&&year>=1900&&year<=new Date().getFullYear()?year:null;

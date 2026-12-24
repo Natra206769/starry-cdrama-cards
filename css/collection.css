@@ -82,3 +82,8 @@
 .collection-global-rarity-item strong{color:var(--rarity,#d8bb86);font-size:11px;}
 .collection-global-rarity-item small{color:var(--muted);font-size:9px;white-space:nowrap;}
 @media(max-width:650px){.collection-global-rarity{padding:9px;}.collection-global-rarity-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}}
+
+
+/* V13.3 — remove the decorative center ring and extra white star-level frame from collection thumbnails. Keep each card tier's colored outer frame. */
+.mini-art::before{content:none!important;display:none!important;}
+.mini-card .mini-star-frame{display:none!important;}

@@ -24,7 +24,7 @@ function isGenericCollectionTitle(value){
 function isSpecialCard(card){return String(card?.rarity||"").toUpperCase()==="SP";}
 function getCollectibleCharacters(){return characters.filter(card=>!isSpecialCard(card));}
 function validBirthYear(value){
-  const year=Math.floor(Number(value));
+  const year=Number(value);
   return Number.isInteger(year)&&year>=1900&&year<=new Date().getFullYear()?year:null;
 }
 function formatUsdPrice(value){

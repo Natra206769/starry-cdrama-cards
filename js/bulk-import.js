@@ -1,7 +1,7 @@
 /* V11.1 — Bulk card import; append-only for custom cards and never rewrites player state. */
 (function initBulkImport(){
- const $b=id=>document.getElementById(id),styles=["Cổ trang","Thanh xuân vườn trường","Công sở","Tiên hiệp","Dân quốc","Khác"];
- const aliases={name:["ten dien vien","dien vien","actor","actor name","name","ten","ten nhan vat"],movie:["ten phim","phim","movie","drama","title","movie title","bo suu tap"],role:["vai dien","vai","role","character role"],chinese:["ten tieng trung","tieng trung","chinese","chinese name","han tu"],gender:["gioi tinh","gender","sex"],style:["phong cach","style","card style"],rarity:["do hiem","rarity","tier","cap hiem"],photo:["anh url","url anh","anh dai dien","photo url","image url","photo","image","anh"]};
+ const $b=id=>document.getElementById(id);
+ const aliases={name:["ten dien vien","dien vien","actor","actor name","name","ten","ten nhan vat"],movie:["ten phim","phim","movie","drama","title","movie title","bo suu tap"],role:["vai dien","vai","role","character role"],chinese:["ten tieng trung","tieng trung","chinese","chinese name","han tu"],gender:["gioi tinh","gender","sex"],birthYear:["nam sinh","birth year","birthyear","year"],rarity:["do hiem","rarity","tier","cap hiem"],priceUsd:["gia usd","gia tien usd","price usd","usd","price"],photo:["anh url","url anh","anh dai dien","photo url","image url","photo","image","anh"]};
  let rows=[],sourceCount=0;
  function status(message,kind=""){const el=$b("bulkImportStatus");el.textContent=message;el.classList.toggle("is-error",kind==="error");el.classList.toggle("is-ready",kind==="ready");}
  function headerKey(s){return normalizedSearchKey(s).replace(/[_-]+/g," ").replace(/[()[\]]/g,"").trim();}
@@ -23,23 +23,40 @@
    return result.map(r=>r.map(x=>String(x??"").trim()));
  }
  function genderOf(s){const k=normalizedSearchKey(s);if(["female","f","nu"].includes(k))return "female";if(["male","m","nam"].includes(k))return "male";if(!k||["other","khac","group","nhom"].includes(k))return "other";return null;}
- function styleOf(s){const k=normalizedSearchKey(s);if(!k)return {value:"Khác",warning:"Thiếu phong cách, dùng “Khác”."};const hit=styles.find(x=>normalizedSearchKey(x)===k);if(hit)return {value:hit,warning:""};if(["hien dai","modern","contemporary","other"].includes(k))return {value:"Khác",warning:"Phong cách được đổi thành “Khác”."};return {value:"Khác",warning:"Phong cách chưa nhận diện, dùng “Khác”."};}
  function rarityOf(s){const k=normalizedSearchKey(s).toUpperCase(),map={"NORMAL":"R","COMMON":"R","RARE":"SR","SUPER RARE":"SSR","ULTRA RARE":"UR","LEGENDARY":"LR","MYTHIC":"EX","MYTHIC RARE":"EX","SPECIAL":"SP","THUONG":"R","PHO BIEN":"R","HIEM":"SR","SIEU HIEM":"SSR","CUC HIEM":"UR","HUYEN THOAI":"LR","THAN THOAI":"EX","DAC BIET":"SP","SSR+":"UR"},raw=map[k]||k,v=raw==="N"?"R":raw==="MR"?"EX":raw;return rarityInfo[v]?v:null;}
  function photoOf(s){if(!s)return {value:"",error:""};try{const u=new URL(s);return ["http:","https:"].includes(u.protocol)?{value:u.href,error:""}:{value:"",error:"Ảnh URL phải bắt đầu bằng http:// hoặc https://."};}catch{return {value:"",error:"Ảnh URL không hợp lệ."};}}
  function signature(c){return normalizedSearchKey([c.name,c.movie,c.role,c.rarity].join("|"));}
  function parseSource(text){
   const matrix=parseText(text,delimiterOf(text));if(matrix.length<2)throw Error("Cần có dòng tiêu đề và ít nhất một dòng dữ liệu.");
   const headers=matrix[0].map(headerKey),map={};for(const [field,names] of Object.entries(aliases)){const i=headers.findIndex(h=>names.includes(h));if(i>=0)map[field]=i;}
-  if(map.name===undefined||map.movie===undefined)throw Error("Thiếu tiêu đề cột bắt buộc. Hãy dùng “Tên diễn viên” và “Tên phim”, hoặc tải mẫu CSV.");
+  if(map.name===undefined||map.birthYear===undefined)throw Error("Cần có các cột “Tên diễn viên” và “Năm sinh”.");
   const src=matrix.slice(1).filter(r=>r.some(Boolean));if(src.length>500)throw Error("Mỗi lần chỉ nhập tối đa 500 dòng. Hãy chia tệp nhỏ hơn.");
-  const existing=new Set((characters||[]).map(signature)),seen=new Set();
+  const existing=new Set((characters||[]).map(signature)),knownYears=new Map();
+  for(const card of characters||[]){const key=normalizedSearchKey(card.name),year=validBirthYear(card.birthYear);if(key&&year&&!knownYears.has(key))knownYears.set(key,year);}
+  const seen=new Set(),batchYears=new Map(),batchSPNames=new Set();
   return src.map((cells,i)=>{
-   const get=f=>map[f]===undefined?"":String(cells[map[f]]||"").trim(),name=titleCaseName(get("name")),movie=titleCaseName(get("movie")),role=titleCaseName(get("role")),chinese=get("chinese"),gender=genderOf(get("gender")),style=styleOf(get("style")),rarity=rarityOf(get("rarity")||"SSR"),photo=photoOf(get("photo")),errors=[],warnings=[];
-   if(!name)errors.push("Thiếu tên diễn viên.");if(!movie)errors.push("Thiếu tên phim.");
+   const get=f=>map[f]===undefined?"":String(cells[map[f]]||"").trim();
+   const name=titleCaseName(get("name")),chinese=get("chinese"),rarity=rarityOf(get("rarity")||"SSR");
+   const isSP=rarity==="SP",movie=isSP?"":titleCaseName(get("movie")),role=isSP?"":titleCaseName(get("role"));
+   const birthYear=validBirthYear(get("birthYear")),gender=isSP?"other":genderOf(get("gender"));
+   const rawPrice=get("priceUsd"),priceValue=Number(rawPrice),priceUsd=Number.isFinite(priceValue)&&priceValue>0?Math.round(priceValue*100)/100:null;
+   const photo=photoOf(get("photo")),errors=[],warnings=[];
+   if(!name)errors.push("Thiếu tên diễn viên.");
+   if(!isSP&&!movie)errors.push("Thẻ thường cần tên phim.");
+   if(!birthYear)errors.push("Năm sinh phải là số hợp lệ (1900–"+new Date().getFullYear()+").");
    if(name.length>60)errors.push("Tên diễn viên quá 60 ký tự.");if(movie.length>100)errors.push("Tên phim quá 100 ký tự.");if(role.length>80)errors.push("Vai diễn quá 80 ký tự.");if(chinese.length>30)errors.push("Tên tiếng Trung quá 30 ký tự.");
-   if(!gender)errors.push("Giới tính không hợp lệ.");if(!rarity)errors.push("Độ hiếm phải là R/SR/SSR/UR/LR/EX/SP.");if(photo.error)errors.push(photo.error);if(style.warning)warnings.push(style.warning);
-   const card={name,movie,role,chinese,gender:gender||"other",style:style.value,rarity:rarity||"SSR",photo:photo.value},sig=signature(card);
-   const duplicateExisting=Boolean(name&&movie&&existing.has(sig)),duplicateBatch=Boolean(name&&movie&&seen.has(sig));if(name&&movie)seen.add(sig);
+   if(!isSP&&!gender)errors.push("Giới tính không hợp lệ.");
+   if(!rarity)errors.push("Độ hiếm phải là R/SR/SSR/UR/LR/EX/SP.");
+   if(isSP&&!priceUsd)errors.push("Thẻ SP bắt buộc có giá USD lớn hơn 0.");
+   if(photo.error)errors.push(photo.error);
+   const actorKey=normalizedSearchKey(name),expectedYear=knownYears.get(actorKey)||batchYears.get(actorKey);
+   if(birthYear&&expectedYear&&birthYear!==expectedYear)errors.push("Năm sinh không khớp biến thể hiện có ("+expectedYear+").");
+   else if(birthYear&&actorKey&&!expectedYear)batchYears.set(actorKey,birthYear);
+   const card={name,movie,role,chinese,gender:gender||"other",birthYear,priceUsd:isSP?priceUsd:null,rarity:rarity||"SSR",photo:photo.value};
+   const sig=signature(card);
+   const duplicateExisting=Boolean(name&&(isSP?characters.some(existingCard=>isSpecialCard(existingCard)&&normalizedSearchKey(existingCard.name)===actorKey):movie&&existing.has(sig)));
+   const duplicateBatch=Boolean(name&&(isSP?batchSPNames.has(actorKey):movie&&seen.has(sig)));
+   if(name&&isSP)batchSPNames.add(actorKey);else if(name&&movie)seen.add(sig);
    return {line:i+2,card,errors,warnings,duplicateExisting,duplicateBatch};
   });
  }
@@ -50,7 +67,7 @@
   for(const row of rows){
    if(row.errors.length)bad++;else{good++;if(row.duplicateExisting||row.duplicateBatch)dupes++;}if(!skip(row))add++;
    const tr=document.createElement("tr"),line=document.createElement("td"),data=document.createElement("td"),name=document.createElement("strong"),sub=document.createElement("small"),cell=document.createElement("td"),state=document.createElement("span");
-   line.textContent=String(row.line);data.className="bulk-preview-card";name.textContent=row.card.name||"(Thiếu tên diễn viên)";sub.textContent=(row.card.movie||"(Thiếu tên phim)")+(row.card.role?" · "+row.card.role:"")+" · "+row.card.rarity;data.append(name,sub);state.className="bulk-preview-status";
+   line.textContent=String(row.line);data.className="bulk-preview-card";name.textContent=row.card.name||"(Thiếu tên diễn viên)";sub.textContent=(row.card.rarity==="SP"?"SP · "+formatUsdPrice(row.card.priceUsd):(row.card.movie||"(Thiếu tên phim)")+(row.card.role?" · "+row.card.role:""))+" · Sinh "+(row.card.birthYear||"—")+" · "+row.card.rarity;data.append(name,sub);state.className="bulk-preview-status";
    if(row.errors.length){state.classList.add("is-bad");state.textContent="Lỗi: "+row.errors.join(" ");}
    else if(row.duplicateExisting||row.duplicateBatch){state.classList.add("is-duplicate");state.textContent=(row.duplicateExisting?"Đã có trong kho":"")+(row.duplicateExisting&&row.duplicateBatch?"; ":"")+(row.duplicateBatch?"Trùng dòng trong tệp":"")+(skip(row)?" · bỏ qua":" · vẫn nhập");}
    else{state.classList.add("is-good");state.textContent="Sẵn sàng nhập"+(row.warnings.length?" · "+row.warnings.join(" "):"");}
@@ -66,7 +83,7 @@
   catch(e){rows=[];sourceCount=0;render();status(e.message||"Không thể đọc bảng dữ liệu.","error");}
  }
  function downloadTemplate(){
-  const headers=["Tên diễn viên","Tên phim","Vai diễn","Tên tiếng Trung","Giới tính","Phong cách","Độ hiếm","Ảnh URL"];
+  const headers=["Tên diễn viên","Tên tiếng Trung","Năm sinh","Tên phim","Vai diễn","Giới tính","Độ hiếm","Giá USD","Ảnh URL"];
   const csv="\uFEFF"+headers.map(v=>'"'+v.replace(/"/g,'""')+'"').join(",")+"\r\n",blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="starry-cdrama-import-template.csv";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Đã tải mẫu CSV nhập hàng loạt.");
  }

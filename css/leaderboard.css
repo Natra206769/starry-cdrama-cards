@@ -300,3 +300,5 @@
   .leaderboard-view-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
   .leaderboard-view-tabs .leaderboard-chip{min-width:0;white-space:normal;line-height:1.4;}
 }
+
+#actorRankingPanel[hidden],#spPriceRankingPanel[hidden]{display:none!important;}

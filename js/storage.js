@@ -95,6 +95,9 @@ function rebuildCharacters(){
   for(const fieldId of Object.keys(AUTOCOMPLETE_CONFIG||{})){if($(fieldId)&&$(fieldId).value.trim())renderAutocomplete(fieldId);}
 }
 function getAnyCharacter(id){
+  // Use rebuilt cards so edit forms inherit the authoritative actor-level birth year.
+  const active=characters.find(card=>card.id===id);
+  if(active)return {...active};
   const custom=managerData.custom.find(card=>card.id===id);if(custom)return normalizeCard(custom);
   const base=baseCharacters.find(card=>card.id===id);return base?normalizeCard({...base,...(managerData.overrides[id]||{})},base):null;
 }

@@ -78,7 +78,7 @@ function recordPityResult(rarity){
 function movieCompletionSnapshot(movieName){
   const key=normalizedSearchKey(movieName);
   if(!key||isGenericCollectionTitle(movieName))return {key,complete:false};
-  const movieCards=characters.filter(card=>normalizedSearchKey(card.movie)===key);
+  const movieCards=getCollectibleCharacters().filter(card=>normalizedSearchKey(card.movie)===key);
   return {key,complete:movieCards.length>0&&movieCards.every(card=>(Number(state.owned[card.id])||0)>0)};
 }
 function rewardNewMovieCompletions(previousByKey){
@@ -87,7 +87,7 @@ function rewardNewMovieCompletions(previousByKey){
   const rewarded=[];
   for(const [key,wasComplete] of previousByKey){
     if(!key||wasComplete||ticketState.completedMovies[key])continue;
-    const movieName=characters.find(card=>normalizedSearchKey(card.movie)===key)?.movie||key;
+    const movieName=getCollectibleCharacters().find(card=>normalizedSearchKey(card.movie)===key)?.movie||key;
     if(!movieCompletionSnapshot(movieName).complete)continue;
     ticketState.tickets+=15;
     ticketState.completedMovies[key]=true;
@@ -122,10 +122,10 @@ function nextTicketRemaining(){
   return Math.max(0,TICKET_INTERVAL_MS-(Date.now()-ticketState.lastAccrualAt));
 }
 function countExchangeableCopies(){
-  return characters.reduce((sum,card)=>sum+Math.max(0,Math.floor(Number(state.owned[card.id])||0)-1),0);
+  return getCollectibleCharacters().reduce((sum,card)=>sum+Math.max(0,Math.floor(Number(state.owned[card.id])||0)-1),0);
 }
 function getExchangeableCards(){
-  return characters.filter(card=>(Number(state.owned[card.id])||0)>1)
+  return getCollectibleCharacters().filter(card=>(Number(state.owned[card.id])||0)>1)
     .sort((a,b)=>{
       const aCopies=Math.max(0,Math.floor(Number(state.owned[a.id])||0)-1);
       const bCopies=Math.max(0,Math.floor(Number(state.owned[b.id])||0)-1);
@@ -135,7 +135,7 @@ function getExchangeableCards(){
 function renderTargetMovieOptions(){
   const select=$("targetMovieSelect");if(!select)return;
   const selectedKey=normalizedSearchKey(select.value),movies=new Map();
-  for(const card of characters){
+  for(const card of getCollectibleCharacters()){
     const movie=String(card.movie||"").trim(),key=normalizedSearchKey(movie);
     if(!key||(typeof isGenericCollectionTitle==="function"&&isGenericCollectionTitle(movie)))continue;
     if(!movies.has(key))movies.set(key,{name:movie,count:0});
@@ -191,7 +191,7 @@ function displayMainCard(card){
   lastCharacter=card;
   $("cardRarity").textContent=info.label;$("cardRarity").style.setProperty("--rarity",info.color);
   $("cardName").textContent=card.name;$("cardChinese").textContent=card.chinese||"";
-  $("cardGender").textContent=genderLabel(card.gender);$("cardStyle").textContent=displayStyleLabel(card.style);
+  $("cardGender").textContent=genderLabel(card.gender);$("cardBirthYear").textContent=card.birthYear?"Sinh năm "+card.birthYear:"Chưa có năm sinh";
   $("cardMovie").textContent=card.movie+(card.role?" · "+card.role:"");
   $("artSymbol").textContent=card.symbol||"✦";
   $("artCaption").textContent=card.movie.toUpperCase();$("portraitInitials").textContent=card.initials||makeInitials(card.chinese,card.name);
@@ -380,7 +380,7 @@ function renderBatchResults(results){
     const rarity=document.createElement("p");rarity.className="batch-rarity";rarity.textContent=info.label;
     const name=document.createElement("h3");name.textContent=card.name;
     const movie=document.createElement("p");movie.className="batch-movie";movie.textContent=card.movie;
-    const role=document.createElement("p");role.className="batch-role";role.textContent=card.role||displayStyleLabel(card.style)||"Thẻ phim";
+    const role=document.createElement("p");role.className="batch-role";role.textContent=[card.role,card.birthYear?"Sinh năm "+card.birthYear:null].filter(Boolean).join(" · ")||"Thẻ phim";
     const copy=document.createElement("span");copy.className="batch-copy"+(result.duplicate?" is-duplicate":"");copy.textContent=result.duplicate?"↻ Trùng · ×"+result.copyNumber:"✦ Mới sở hữu";
     content.append(rarity,name,movie,role,copy);article.appendChild(content);grid.appendChild(article);
   }

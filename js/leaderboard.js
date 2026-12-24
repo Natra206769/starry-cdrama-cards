@@ -159,7 +159,7 @@ function renderSPPriceLeaderboard(){
   const matches=characters.filter(card=>isSpecialCard(card)&&Number(card.priceUsd)>0&&
     (!query||leaderboardTextKey([card.name,card.chinese].join(" ")).includes(query)))
     .sort((a,b)=>(Number(b.priceUsd)||0)-(Number(a.priceUsd)||0)||compareVietnamese(a.name,b.name));
-  const sorted=matches.slice(0,MAX_LEADERBOARD_ENTRIES);
+  const sorted=matches;
   $("leaderboardActorCount").textContent=String(sorted.length);
   $("leaderboardCountLabel").textContent="thẻ SP · xếp theo USD";
   empty.hidden=sorted.length>0;

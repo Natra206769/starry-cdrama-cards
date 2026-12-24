@@ -447,3 +447,16 @@
 .character-card.rarity-r .card-art::before,
 .character-card.rarity-sr .card-art::before,
 .character-card.rarity-n .card-art::before{display:none!important;content:none!important;}
+
+
+/* V13.3 — immersive LR+ reveal: black out the app chrome and keep only the active summon stage/card visible. */
+body.high-tier-reveal-active{overflow:hidden!important;background:#000!important;}
+body.high-tier-reveal-active #page-open{position:fixed!important;inset:0!important;z-index:10000!important;display:grid!important;place-items:center!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important;}
+body.high-tier-reveal-active #page-open>:not(.gacha-layout){display:none!important;}
+body.high-tier-reveal-active #page-open .gacha-layout{display:contents!important;}
+body.high-tier-reveal-active #page-open .gacha-layout>:not(.stage){display:none!important;}
+body.high-tier-reveal-active #page-open .stage{position:fixed!important;inset:0!important;z-index:10001!important;display:grid!important;place-items:center!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important;}
+body.high-tier-reveal-active #page-open .stage>:not(.stage-glow):not(.card-wrap){display:none!important;}
+body.high-tier-reveal-active #page-open .stage-glow{position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;}
+body.high-tier-reveal-active #page-open .card-wrap{position:relative!important;z-index:2!important;width:min(84vw,360px)!important;height:min(76dvh,510px)!important;margin:0!important;}
+@media(prefers-reduced-motion:reduce){body.high-tier-reveal-active #page-open .stage{scroll-behavior:auto!important;}}

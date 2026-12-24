@@ -90,3 +90,23 @@
  .showcase-card .mini-info h3{font-size:clamp(10px,3cqw,14px);}
  .showcase-card .mini-info p{font-size:clamp(7px,1.9cqw,9px);min-height:2.5em;}
 }
+
+
+/* Outer showcase section identity only; the v82 card carousel geometry and motion stay intact. */
+.showcase-section-intro{max-width:740px;margin:0 auto 8px;text-align:center;}
+.showcase-section-kicker{display:inline-block;margin:0 0 8px;padding:5px 10px;border:1px solid #e7c58c42;border-radius:999px;color:#e7c58c;font-size:9px;font-weight:700;letter-spacing:1.8px;background:#e7c58c0b;}
+.showcase-section-intro .showcase-tier-heading{margin:0 0 8px;}
+.showcase-section-intro .showcase-tier-heading h3{font-size:clamp(23px,3.5vw,31px);letter-spacing:1.5px;}
+.showcase-section-description{max-width:590px;margin:0 auto;color:#b8b8c9;font-size:12px;line-height:1.8;text-wrap:pretty;}
+.showcase-section-rare{border-color:#b79ce044;background:radial-gradient(ellipse at 50% 0%,#9d77d51b,transparent 58%),linear-gradient(155deg,#ffffff09,#ffffff02 55%,#00000016);}
+.showcase-section-rare:before{background:linear-gradient(90deg,transparent,#b99ae5a6,transparent);}
+.showcase-section-rare .showcase-section-kicker{color:#d9c2ff;border-color:#b99ae566;background:#9d77d51b;}
+.showcase-section-special{border-color:#45c99a4d;background:radial-gradient(ellipse at 50% 0%,#35d39920,transparent 58%),linear-gradient(155deg,#ffffff09,#ffffff02 55%,#00000016);}
+.showcase-section-special:before{background:linear-gradient(90deg,transparent,#55d9a8b3,transparent);}
+.showcase-section-special .showcase-section-kicker{color:#9af0c8;border-color:#45c99a66;background:#35d39912;}
+.showcase-section-special .showcase-section-description{color:#b9d7ca;}
+@media(max-width:650px){
+ .showcase-section-intro{padding:0 5px;margin-bottom:5px;}
+ .showcase-section-kicker{font-size:8px;letter-spacing:1.4px;margin-bottom:7px;}
+ .showcase-section-description{font-size:11px;line-height:1.7;padding:0 5px;}
+}

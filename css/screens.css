@@ -102,3 +102,8 @@
 .storage-usage-actions span{font-size:10px;color:var(--muted);}
 .storage-usage-note{font-size:10px;line-height:1.8;color:#85899f;margin:14px 0 0;}
 @media(max-width:650px){.storage-usage-grid{gap:8px;}.storage-usage-stat{padding:11px;}.storage-usage-stat strong{font-size:15px;}}
+
+
+.home-game-title{padding:22px 0 8px;text-align:center;}
+.home-game-title h1{margin:0;font-family:var(--serif);font-size:clamp(26px,4vw,38px);font-weight:700;letter-spacing:3px;color:#f5dfb8;text-shadow:0 0 24px #d7b36b55;}
+.showcase-description{margin:7px auto 14px;max-width:620px;text-align:center;color:var(--muted);font-size:12px;line-height:1.65;}

@@ -52,6 +52,11 @@ function renderManagerList(forceRebuild=false){
     .filter(base=>!managerData.deleted.includes(base.id))
     .map(base=>({...normalizeCard({...base,...(managerData.overrides[base.id]||{})},base),_builtIn:true,_hidden:managerData.hidden.includes(base.id)}))
     .concat(managerData.custom.map(card=>({...normalizeCard(card),_builtIn:false,_hidden:false})));
+  // Show the actor-level year rather than stale per-card values.
+  for(const card of entries){
+    const actorYear=validBirthYear(managerData.actorMetadata?.[normalizedSearchKey(card.name)]?.birthYear);
+    if(actorYear)card.birthYear=actorYear;
+  }
   $("managerCount").textContent=entries.filter(card=>!card._hidden).length+" thẻ đang dùng · "+entries.length+" hồ sơ";
   const fragment=document.createDocumentFragment();
   for(const card of entries){

@@ -1,5 +1,5 @@
 /* rarity.js — Rarity weights and high-tier pity protection. */
-const PITY_RARITIES=new Set(["UR","LR","EX","SP"]);
+const PITY_RARITIES=new Set(["UR","LR","EX"]);
 function isPityRarity(rarity){return PITY_RARITIES.has(String(rarity||"").toUpperCase());}
 function renderRarityControls(){
  const select=$("fieldRarity"),legend=$("rarityLegend");

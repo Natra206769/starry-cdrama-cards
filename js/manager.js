@@ -4,6 +4,11 @@ let managerSearchTimer=0;
 let autocompleteEntriesCache=new Map();
 let photoCropImage=null;
 
+// Register the submit guard before the rest of manager initialization.
+// This prevents an unhandled native form submission from navigating away.
+const characterFormForSubmit=document.getElementById("characterForm");
+if(characterFormForSubmit)characterFormForSubmit.addEventListener("submit",handleCharacterFormSubmit,{capture:true});
+
 function buildPreview(photo,label){
   const preview=$("photoPreview");preview.innerHTML="";
   if(!photo){const span=document.createElement("span");span.textContent="Ảnh xem trước";preview.appendChild(span);return;}
@@ -231,33 +236,63 @@ $("fieldPhoto").addEventListener("change",async event=>{
   try{await loadPhotoForCrop(file);}
   catch(error){event.target.value="";$("photoStatus").textContent=error.message;showToast(error.message);}
 });
-$("characterForm").addEventListener("submit",async event=>{
+async function handleCharacterFormSubmit(event){
   event.preventDefault();
-  const name=titleCaseName($("fieldName").value),movie=titleCaseName($("fieldMovie").value),role=titleCaseName($("fieldRole").value),style=$("fieldStyle").value;
-  $("fieldName").value=name;$("fieldMovie").value=movie;$("fieldRole").value=role;
-  if(!name||!movie){showToast("Hãy nhập tên diễn viên và tên phim / bộ sưu tập.");return;}
-  if(!style||style.startsWith("__legacy__:")){showToast("Thẻ này dùng phong cách ‘Hiện đại’ từ dữ liệu cũ. Hãy phân loại thành Thanh xuân vườn trường hoặc Công sở, nếu phù hợp; nếu không, chọn Cổ trang, Tiên hiệp, Dân quốc hoặc Khác.");return;}
-  if(!editingId&&!pendingPhotoData){showToast("Hãy chọn ảnh đại diện khi thêm thẻ mới.");return;}
-  if(!editingId){
-    const sameCard=characters.some(card=>normalizedSearchKey(card.name)===normalizedSearchKey(name)&&normalizedSearchKey(card.movie)===normalizedSearchKey(movie)&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===String($("fieldRarity").value||""));
-    if(sameCard&&!confirm(`Đã có thẻ ${name} · ${movie}${role?" · "+role:""} · ${$("fieldRarity").value}. Bạn vẫn muốn thêm một thẻ trùng thông tin?`))return;
+  const saveButton=$("saveCharacterBtn"),form=$("characterForm");
+  if(saveButton.dataset.saving==="true")return;
+  saveButton.dataset.saving="true";saveButton.disabled=true;form.setAttribute("aria-busy","true");
+  let previousManagerData=null,committed=false;
+  try{
+    // Do not write an empty/default managerData while the existing IndexedDB data is still loading.
+    if(window.managerDataReady)await window.managerDataReady;
+    const name=titleCaseName($("fieldName").value),movie=titleCaseName($("fieldMovie").value),role=titleCaseName($("fieldRole").value),style=$("fieldStyle").value;
+    $("fieldName").value=name;$("fieldMovie").value=movie;$("fieldRole").value=role;
+    if(!name||!movie){showToast("Hãy nhập tên diễn viên và tên phim / bộ sưu tập.");return;}
+    if(!style||style.startsWith("__legacy__:")){showToast("Thẻ này dùng phong cách ‘Hiện đại’ từ dữ liệu cũ. Hãy phân loại thành Thanh xuân vườn trường hoặc Công sở, nếu phù hợp; nếu không, chọn Cổ trang, Tiên hiệp, Dân quốc hoặc Khác.");return;}
+    if(!editingId&&!pendingPhotoData){showToast("Hãy chọn ảnh đại diện khi thêm thẻ mới.");return;}
+    if(!editingId){
+      const sameCard=characters.some(card=>normalizedSearchKey(card.name)===normalizedSearchKey(name)&&normalizedSearchKey(card.movie)===normalizedSearchKey(movie)&&normalizedSearchKey(card.role)===normalizedSearchKey(role)&&String(card.rarity||"")===String($("fieldRarity").value||""));
+      if(sameCard&&!confirm(`Đã có thẻ ${name} · ${movie}${role?" · "+role:""} · ${$("fieldRarity").value}. Bạn vẫn muốn thêm một thẻ trùng thông tin?`))return;
+    }
+    const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
+    const changedPhoto=Boolean(pendingPhotoData);
+    const fields={name,chinese:$("fieldChinese").value.trim(),movie,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),...art};
+
+    // Copy only the small containers. Card objects and their image data remain shared references.
+    previousManagerData=managerData;
+    managerData={...managerData,custom:[...managerData.custom],overrides:{...managerData.overrides}};
+    if(editingId){
+      const customIndex=managerData.custom.findIndex(card=>card.id===editingId);
+      if(customIndex>=0){
+        const updated={...managerData.custom[customIndex],...fields,...(changedPhoto?{photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""}:{})};
+        delete updated.costume;managerData.custom[customIndex]=updated;
+      }else{
+        const updated={...(current||{}),...fields,...(changedPhoto?{photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""}:{})};
+        delete updated.costume;managerData.overrides[editingId]=updated;
+      }
+    }else{
+      const randomId=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+      managerData.custom.push({id:"card-"+randomId,...fields,photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""});
+    }
+
+    if(!(await persistManagerData())){managerData=previousManagerData;return;}
+    committed=true;
+    try{
+      clearCharacterForm();rebuildCharacters();
+      showToast(wasEditing?"Đã cập nhật thẻ.":"Đã thêm thẻ mới vào phim "+movie+".");
+    }catch(renderError){
+      console.error("Đã lưu thẻ nhưng không thể cập nhật giao diện:",renderError);
+      showToast("Thẻ đã được lưu. Hãy tải lại trang nếu danh sách chưa cập nhật.");
+    }
+  }catch(error){
+    if(previousManagerData&&!committed)managerData=previousManagerData;
+    console.error("Lỗi khi lưu thẻ:",error);
+    showToast("Không thể hoàn tất thao tác lưu. Dữ liệu cũ vẫn được giữ nguyên.");
+  }finally{
+    delete saveButton.dataset.saving;saveButton.disabled=false;form.removeAttribute("aria-busy");
   }
-  const wasEditing=Boolean(editingId),rarity=$("fieldRarity").value,current=editingId?getAnyCharacter(editingId):null,art=makeArt(rarity);
-  const changedPhoto=Boolean(pendingPhotoData);
-  const fields={name,chinese:$("fieldChinese").value.trim(),movie,role,gender:$("fieldGender").value,style,rarity,initials:makeInitials($("fieldChinese").value,name),photo:pendingPhotoData||current?.photo||"",photoFallback:changedPhoto?null:(current?.photoFallback||null),...art};
-  const previous=JSON.parse(JSON.stringify(managerData));
-  if(editingId){
-    if(managerData.custom.some(card=>card.id===editingId))managerData.custom=managerData.custom.map(card=>{
-      if(card.id!==editingId)return card;const updated={...card,...fields,...(changedPhoto?{photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""}:{})};delete updated.costume;return updated;
-    });
-    else {const updated={...(current||{}),...fields,...(changedPhoto?{photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""}:{})};delete updated.costume;managerData.overrides[editingId]=updated;}
-  }else{
-    const randomId=globalThis.crypto?.randomUUID?.()||(Date.now().toString(36)+Math.random().toString(36).slice(2,10));
-    managerData.custom.push({id:"card-"+randomId,...fields,photoCredit:"Ảnh do người dùng thêm",photoLicense:"Ảnh cá nhân",photoSource:""});
-  }
-  if(await persistManagerData()){clearCharacterForm();rebuildCharacters();showToast(wasEditing?"Đã cập nhật thẻ.":"Đã thêm thẻ mới vào phim "+movie+".");}
-  else managerData=normalizeManagerData(previous);
-});
+}
+
 $("restoreDefaultsBtn").addEventListener("click",async()=>{
   if(!managerData.hidden.length&&!Object.keys(managerData.overrides).length&&!managerData.deleted.length){showToast("Các thẻ mẫu đang ở trạng thái ban đầu.");return;}
   if(!confirm("Khôi phục toàn bộ thẻ mẫu đã ẩn / xóa và hoàn tác chỉnh sửa của thẻ mẫu? Thẻ do bạn tự thêm và tiến độ sở hữu của thẻ mẫu đã xóa sẽ không được khôi phục."))return;

@@ -2,7 +2,10 @@
 .showcase-page-section{padding:30px 0 62px;min-height:55vh;}
 .showcase-heading{margin-bottom:12px;}
 .showcase-heading h2{font-family:var(--serif);font-size:clamp(27px,4vw,38px);margin:0 0 9px;}
-.showcase-intro{max-width:680px;margin:0;color:var(--muted);font-size:12px;line-height:1.8;}
+.showcase-section-block+.showcase-section-block{margin-top:36px;padding-top:26px;border-top:1px solid #d8bd8a2b;}
+.showcase-tier-heading{display:flex;align-items:center;justify-content:center;margin:0 0 6px;text-align:center;}
+.showcase-tier-heading h3{margin:0;color:#f2dfc0;font-family:var(--serif);font-size:clamp(20px,3vw,27px);letter-spacing:.7px;}
+.showcase-tier-heading h3 em{color:var(--gold);font-style:normal;}
 .showcase-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px;color:var(--muted);font-size:10px;letter-spacing:.5px;}
 .showcase-summary strong{color:var(--gold);font-size:12px;}
 .showcase-stage{position:relative;width:100%;max-width:860px;margin:0 auto;overflow:hidden;padding:12px 4px 26px;box-sizing:border-box;}
@@ -25,6 +28,7 @@
 .showcase-card[role="button"]{cursor:pointer;}
 .showcase-card[role="button"]:focus-visible{outline:2px solid var(--gold);outline-offset:4px;}
 .showcase-empty{margin:18px auto 0;max-width:650px;border:1px dashed #ffffff24;border-radius:14px;padding:18px;color:var(--muted);text-align:center;font-size:12px;line-height:1.8;}
+.showcase-empty[hidden]{display:none!important;}
 @media(max-width:650px){
   .showcase-page-section{padding:24px 0 44px;}
   .showcase-stage{max-width:none;margin:0 -8px;width:calc(100% + 16px);padding:10px 8px 22px;}

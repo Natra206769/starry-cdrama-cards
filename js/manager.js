@@ -311,6 +311,7 @@ async function handleCharacterFormSubmit(event){
   }
 }
 function syncCardFormRarity(){
+  $("fieldBirthYear").max=String(new Date().getFullYear());
   const isSP=$("fieldRarity")?.value==="SP";
   $("fieldPriceUsdWrap").hidden=!isSP;
   $("spCardFormHint").hidden=!isSP;

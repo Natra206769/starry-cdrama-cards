@@ -65,7 +65,7 @@
 .showcase-stage{max-width:780px;padding:12px 4px 18px;}
 .showcase-track{padding-bottom:0;}
 .showcase-track:before{aspect-ratio:1.12;}
-.showcase-card{top:0;left:29%;width:42%;aspect-ratio:.72;opacity:.92;transform:translate3d(0,0,0) scale(.96);transform-origin:center center;border-radius:14px;}
+.showcase-card{top:0;left:29%;width:42%;aspect-ratio:.72;opacity:.92;transform:translate3d(0,0,0) scale(.96);transform-origin:center center;border-radius:14px;transition:left .68s cubic-bezier(.2,.72,.2,1),top .68s cubic-bezier(.2,.72,.2,1),width .68s cubic-bezier(.2,.72,.2,1),transform .68s cubic-bezier(.2,.72,.2,1),opacity .5s ease;}
 .showcase-card.showcase-slot-center{left:27%;top:0;width:46%;z-index:4;transform:translate3d(0,0,0) scale(1);opacity:1;}
 .showcase-card.showcase-slot-left{left:5%;top:39%;width:40%;z-index:2;transform:translate3d(0,0,0) scale(.94);opacity:.96;}
 .showcase-card.showcase-slot-right{left:55%;top:39%;width:40%;z-index:2;transform:translate3d(0,0,0) scale(.94);opacity:.96;}

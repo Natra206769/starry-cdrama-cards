@@ -45,3 +45,48 @@
 }
 
 .showcase-card .showcase-price{display:block;margin-top:6px;color:#ffd1ee;font-family:var(--serif);font-size:clamp(13px,2.2cqw,18px);font-weight:700;letter-spacing:.4px;text-shadow:0 0 14px #ff85d477;}
+
+
+/* Gallery redesign: one featured card above two supporting cards. */
+.showcase-page-section{padding:28px 0 64px;}
+.showcase-heading{position:relative;margin:0 auto 22px;max-width:860px;padding:22px 24px;border:1px solid #d9bd8a2b;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#a985d01c,transparent 68%),linear-gradient(145deg,#ffffff09,#ffffff02);text-align:center;overflow:hidden;}
+.showcase-heading:before{content:"✦  ✧  ✦";display:block;margin-bottom:8px;color:#e7c58c88;font-size:12px;letter-spacing:12px;}
+.showcase-heading .eyebrow{margin:0 0 7px;text-align:center;}
+.showcase-heading h2{margin:0;font-size:clamp(28px,4vw,40px);letter-spacing:.4px;}
+.showcase-section-block{position:relative;margin:24px auto 0;padding:24px 18px 18px;max-width:920px;border:1px solid #ffffff12;border-radius:22px;background:linear-gradient(155deg,#ffffff08,#ffffff02 48%,#00000012);box-shadow:0 18px 48px #0004;overflow:hidden;}
+.showcase-section-block:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#e7c58c88,transparent);}
+.showcase-section-block+.showcase-section-block{margin-top:28px;padding-top:24px;border-top:1px solid #d8bd8a2b;}
+.showcase-section-block[aria-labelledby="showcaseSPTitle"]{background:radial-gradient(ellipse at 50% 0%,#35d39912,transparent 60%),linear-gradient(155deg,#ffffff08,#00000018);border-color:#35d39935;}
+.showcase-section-block[aria-labelledby="showcaseSPTitle"]:before{background:linear-gradient(90deg,transparent,#35d39999,transparent);}
+.showcase-tier-heading{margin-bottom:4px;}
+.showcase-tier-heading h3{font-size:clamp(22px,3.4vw,30px);letter-spacing:2px;text-shadow:0 0 22px #e7c58c35;}
+.showcase-section-block[aria-labelledby="showcaseSPTitle"] .showcase-tier-heading h3{color:#d7f9e9;text-shadow:0 0 24px #35d39955;}
+.showcase-summary{max-width:780px;margin:10px auto 2px;padding:0 8px;opacity:.8;}
+.showcase-stage{max-width:780px;padding:12px 4px 18px;}
+.showcase-track{padding-bottom:0;}
+.showcase-track:before{aspect-ratio:1.12;}
+.showcase-card{top:0;left:29%;width:42%;aspect-ratio:.72;opacity:.92;transform:translate3d(0,0,0) scale(.96);transform-origin:center center;border-radius:14px;}
+.showcase-card.showcase-slot-center{left:27%;top:0;width:46%;z-index:4;transform:translate3d(0,0,0) scale(1);opacity:1;}
+.showcase-card.showcase-slot-left{left:5%;top:39%;width:40%;z-index:2;transform:translate3d(0,0,0) scale(.94);opacity:.96;}
+.showcase-card.showcase-slot-right{left:55%;top:39%;width:40%;z-index:2;transform:translate3d(0,0,0) scale(.94);opacity:.96;}
+.showcase-card.showcase-exit-right{left:120%;top:39%;transform:translate3d(0,0,0) scale(.82);opacity:0;}
+.showcase-card.showcase-enter-left{left:-60%;top:39%;transform:translate3d(0,0,0) scale(.82);opacity:0;}
+.showcase-card.showcase-slot-center{box-shadow:0 22px 48px #000b,0 0 28px color-mix(in srgb,var(--rarity,#e7c58c) 35%,transparent);}
+.showcase-card.showcase-slot-left,.showcase-card.showcase-slot-right{box-shadow:0 16px 32px #0009,0 0 18px color-mix(in srgb,var(--rarity,#e7c58c) 20%,transparent);}
+.showcase-card .mini-info h3{font-size:clamp(12px,2.1cqw,18px);}
+.showcase-card .mini-info p{font-size:clamp(8px,1.2cqw,10px);}
+.showcase-section-block[aria-labelledby="showcaseSPTitle"] .showcase-card.showcase-slot-center{box-shadow:0 22px 48px #000b,0 0 30px #35d39940;}
+@media(max-width:650px){
+ .showcase-page-section{padding:20px 0 42px;}
+ .showcase-heading{padding:18px 14px;margin-bottom:16px;border-radius:18px;}
+ .showcase-section-block{margin-top:18px;padding:19px 9px 12px;border-radius:18px;}
+ .showcase-section-block+.showcase-section-block{margin-top:20px;padding-top:20px;}
+ .showcase-track:before{aspect-ratio:1.06;}
+ .showcase-card{border-radius:11px;}
+ .showcase-card.showcase-slot-center{left:28%;width:44%;}
+ .showcase-card.showcase-slot-left{left:3%;top:39%;width:42%;}
+ .showcase-card.showcase-slot-right{left:55%;top:39%;width:42%;}
+ .showcase-card .mini-info{padding:7px 8px 9px;}
+ .showcase-card .mini-info h3{font-size:clamp(10px,3cqw,14px);}
+ .showcase-card .mini-info p{font-size:clamp(7px,1.9cqw,9px);min-height:2.5em;}
+}

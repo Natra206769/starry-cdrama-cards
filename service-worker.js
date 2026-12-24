@@ -1,7 +1,7 @@
 /* Starry C-Drama Cards — app shell cache and user-approved updates.
    For every future release, change CACHE_NAME (for example v11 -> v12).
    Never clear localStorage or IndexedDB here: those hold the user's collection. */
-const CACHE_NAME = "starry-cdrama-shell-v72";
+const CACHE_NAME = "starry-cdrama-shell-v73";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const APP_SHELL = [
   "./css/detail.css",
   "./css/collection.css",
   "./css/screens.css",
+  "./css/showcase.css",
   "./css/update-banner.css",
   "./css/viewport.css",
   "./css/rarity.css",
@@ -27,6 +28,7 @@ const APP_SHELL = [
   "./js/collection.js",
   "./js/library.js",
   "./js/upgrade.js",
+  "./js/showcase.js",
   "./js/detail.js",
   "./js/leaderboard.js",
   "./js/app.js",

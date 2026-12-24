@@ -248,6 +248,7 @@ async function handleCharacterFormSubmit(event){
     $("fieldName").value=name;
     if(!name||(!isSP&&!movie)){showToast(isSP?"Hãy nhập tên diễn viên.":"Hãy nhập tên diễn viên và tên phim / bộ sưu tập.");return;}
     if(!birthYear){showToast("Hãy nhập năm sinh hợp lệ (từ 1900 đến năm hiện tại).");return;}
+    if(isSP&&!$("fieldChinese").value.trim()){showToast("Thẻ SP cần có tên diễn viên bằng tiếng Trung.");return;}
     if(isSP&&!priceUsd){showToast("Thẻ SP bắt buộc phải có giá USD lớn hơn 0.");return;}
     if(!isSP&&!pendingPhotoData&&!editingId){showToast("Hãy chọn ảnh đại diện khi thêm thẻ mới.");return;}
     const actorKey=normalizedSearchKey(name);

@@ -11,7 +11,7 @@ function getShowcasePool(){
 function buildShowcaseCard(card,slotClass){
   const rarity=String(card.rarity||"LR").toUpperCase();
   const info=rarityInfo[rarity]||rarityInfo.LR;
-  const owned=(Number(state.owned[card.id])||0)>0;
+  const owned=!isSpecialCard(card)&&(Number(state.owned[card.id])||0)>0;
   const article=document.createElement("article");
   article.className="mini-card showcase-card "+(slotClass||"");
   article.classList.add("rarity-"+rarityCssKey(rarity));
@@ -67,7 +67,7 @@ function buildShowcaseCard(card,slotClass){
   const name=document.createElement("h3");
   name.textContent=card.name||"Chưa đặt tên";
   const meta=document.createElement("p");
-  meta.textContent=isSpecialCard(card)?[card.chinese,card.birthYear?"Sinh "+card.birthYear:null].filter(Boolean).join(" · "):[card.movie,card.role,card.chinese,card.birthYear?"Sinh "+card.birthYear:null].filter(Boolean).join(" · ");
+  meta.textContent=isSpecialCard(card)?[card.chinese,card.birthYear?"Sinh "+card.birthYear:"Năm sinh chưa cập nhật"].filter(Boolean).join(" · "):[card.movie,card.role,card.chinese,card.birthYear?"Sinh "+card.birthYear:"Năm sinh chưa cập nhật"].filter(Boolean).join(" · ");
   infoBox.append(tier,name,meta);
   if(isSpecialCard(card)){const price=document.createElement("strong");price.className="showcase-price";price.textContent=formatUsdPrice(card.priceUsd);infoBox.appendChild(price);}
   if(owned){

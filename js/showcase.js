@@ -44,6 +44,8 @@ function buildShowcaseCard(card,slotClass){
   initials.textContent=card.initials||makeInitials(card.chinese,card.name);
   art.appendChild(initials);
   setCardImage(art,card,"mini-photo","Ảnh thẻ "+card.name);
+  const showcasePhoto=art.querySelector(".mini-photo");
+  if(showcasePhoto){showcasePhoto.loading="eager";showcasePhoto.decoding="async";}
   if(owned){
     const progress=state.cardProgress&&state.cardProgress[card.id];
     const stars=Math.max(1,Math.min(5,Math.floor(Number(progress&&progress.stars)||1)));
@@ -169,8 +171,8 @@ function renderShowcase(){
   });
   status.textContent=pool.length<3
     ?"Đang có "+pool.length+"/3 thẻ phù hợp. Thêm thẻ LR trở lên để trưng bày đủ ba vị trí."
-    :"Cứ mỗi 3,5 giây, thẻ bên trái tiến vào trung tâm và ba vị trí tiếp tục luân phiên.";
+    :"Cứ mỗi 5 giây, thẻ bên trái tiến vào trung tâm và ba vị trí tiếp tục luân phiên.";
   if(pool.length>=3){
-    showcaseRotationTimer=window.setInterval(advanceShowcase,3500);
+    showcaseRotationTimer=window.setInterval(advanceShowcase,5000);
   }
 }

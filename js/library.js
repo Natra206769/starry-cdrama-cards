@@ -33,7 +33,7 @@ function renderActorProfileFallback(name,cards,error){
   else{const initials=document.createElement("strong");initials.textContent=card.initials||makeInitials(card.chinese,name);art.appendChild(initials);}
   const copy=document.createElement("span");copy.className="library-variant-copy";
   const rarity=document.createElement("strong");rarity.textContent=String(card.rarity||"R");
-  const meta=document.createElement("small");meta.textContent=[card.movie,card.role].filter(Boolean).join(" · ");
+  const meta=document.createElement("small");meta.textContent=[card.movie,card.role,card.birthYear?"Sinh năm "+card.birthYear:"Năm sinh chưa cập nhật"].filter(Boolean).join(" · ");
   copy.append(rarity,meta);item.append(art,copy);
   item.addEventListener("click",()=>{closeLibraryProfile();showCharacterDetails(card.id,true);});
   grid.appendChild(item);

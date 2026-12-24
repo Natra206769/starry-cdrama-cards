@@ -91,7 +91,7 @@ function makeLeaderboardEntry(item,rank,podium=false){
   avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();leaderboardOpenEntry(item);}});
   const identity=document.createElement("div");identity.className="leaderboard-identity";
   const name=document.createElement("strong");name.textContent=item.name;
-  const meta=document.createElement("small");meta.textContent=item.birthYear?"Sinh năm "+item.birthYear:"";
+  const meta=document.createElement("small");meta.textContent=item.birthYear?"Sinh năm "+item.birthYear:"Năm sinh chưa cập nhật";
   identity.append(name,meta);
   const metric=document.createElement("div");metric.className="leaderboard-metric";
   const score=document.createElement("strong"),label=document.createElement("span");
@@ -112,7 +112,7 @@ function makeSPPriceEntry(card,rank,podium=false){
   avatar.classList.add("leaderboard-avatar-zoom");
   const identity=document.createElement("div");identity.className="leaderboard-identity";
   const name=document.createElement("strong");name.textContent=card.name;
-  const meta=document.createElement("small");meta.textContent=[card.chinese,card.birthYear?"Sinh năm "+card.birthYear:null].filter(Boolean).join(" · ");
+  const meta=document.createElement("small");meta.textContent=[card.chinese,card.birthYear?"Sinh năm "+card.birthYear:"Năm sinh chưa cập nhật"].filter(Boolean).join(" · ");
   identity.append(name,meta);
   const metric=document.createElement("div");metric.className="leaderboard-metric";
   const price=document.createElement("strong");price.textContent=formatUsdPrice(card.priceUsd);

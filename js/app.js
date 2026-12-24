@@ -3,9 +3,10 @@
 */
 
 function updateStats(){
-  const total=Object.values(state.owned).reduce((sum,value)=>sum+(Number(value)||0),0);
-  const unique=characters.filter(card=>(state.owned[card.id]||0)>0).length;
-  $("totalOwned").textContent=total;$("uniqueOwned").textContent=unique;$("totalCards").textContent=characters.length;
+  const collectibleCards=getCollectibleCharacters();
+  const total=collectibleCards.reduce((sum,card)=>sum+(Number(state.owned[card.id])||0),0);
+  const unique=collectibleCards.filter(card=>(state.owned[card.id]||0)>0).length;
+  $("totalOwned").textContent=total;$("uniqueOwned").textContent=unique;$("totalCards").textContent=collectibleCards.length;
   if($("page-leaderboard")?.classList.contains("active"))renderLeaderboard();
 }
 function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);}

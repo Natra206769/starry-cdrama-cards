@@ -65,7 +65,7 @@ function renderManagerList(forceRebuild=false){
     }else thumb.textContent=card.initials||"✦";
     const detail=document.createElement("div");detail.className="manager-item-detail";
     const title=document.createElement("strong");title.textContent=card.name;
-    const meta=document.createElement("small");meta.textContent=[card.rarity==="SP"?"SP · "+formatUsdPrice(card.priceUsd):card.movie,card.role,card.chinese,card.birthYear?"Sinh "+card.birthYear:null,card.rarity].filter(Boolean).join(" · ");
+    const meta=document.createElement("small");meta.textContent=[card.rarity==="SP"?"SP · "+formatUsdPrice(card.priceUsd):card.movie,card.role,card.chinese,card.birthYear?"Sinh "+card.birthYear:"Năm sinh chưa cập nhật",card.rarity].filter(Boolean).join(" · ");
     const status=document.createElement("span");status.className="manager-status";status.textContent=card._hidden?"Đang ẩn":(card._builtIn?"Thẻ mẫu":"Thẻ của bạn");detail.append(title,meta,status);
     const actions=document.createElement("div");actions.className="manager-item-actions";
     const edit=document.createElement("button");edit.className="outline-btn compact-btn";edit.type="button";edit.textContent="Sửa";edit.addEventListener("click",()=>editCharacter(card.id));actions.appendChild(edit);
@@ -209,6 +209,7 @@ function selectAutocompleteEntry(fieldId,entry){
   const config=AUTOCOMPLETE_CONFIG[fieldId];$(fieldId).value=entry.value;closeAutocomplete(fieldId);
   if(fieldId==="fieldName"&&entry.card){
     if(!$('fieldChinese').value.trim()&&entry.card.chinese)$('fieldChinese').value=entry.card.chinese;
+    if(entry.card.birthYear)$("fieldBirthYear").value=String(entry.card.birthYear);
     $('fieldGender').value=entry.card.gender||$('fieldGender').value;
     $(config.noteId).textContent=`Đã chọn diễn viên có sẵn (${entry.count} thẻ). Bạn vẫn có thể thêm thẻ cho phim hoặc vai diễn khác.`;
   }else if(fieldId==="fieldMovie"){

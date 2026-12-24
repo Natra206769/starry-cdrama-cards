@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/detail.css" />
   <link rel="stylesheet" href="css/collection.css" />
   <link rel="stylesheet" href="css/screens.css" />
+  <link rel="stylesheet" href="css/showcase.css" />
   <link rel="stylesheet" href="css/update-banner.css" />
   <link rel="stylesheet" href="css/viewport.css" />
   <link rel="stylesheet" href="css/rarity.css" />
@@ -44,6 +45,7 @@
     <nav class="main-nav" aria-label="Điều hướng chính">
       <button class="nav-tab active" type="button" data-page="open" aria-current="page"><span>✦</span> Mở thẻ</button>
       <button class="nav-tab" type="button" data-page="collection"><span>▦</span> Bộ sưu tập</button>
+      <button class="nav-tab" type="button" data-page="showcase"><span>✧</span> Trưng bày</button>
       <button class="nav-tab" type="button" data-page="upgrade"><span>✧</span> Nâng sao</button>
       <button class="nav-tab" type="button" data-page="leaderboard"><span>♛</span> Xếp hạng</button>
       <button class="nav-tab" type="button" data-page="manager"><span>✎</span> Quản lý thẻ</button>
@@ -253,6 +255,24 @@
     </section>
     </section>
 
+
+    <section class="app-page" id="page-showcase" data-app-page="showcase" hidden>
+      <section class="showcase-page-section">
+        <div class="showcase-heading">
+          <p class="eyebrow left-eyebrow">STARRY RARE GALLERY</p>
+          <h2>Phần <em>trưng bày</em></h2>
+          <p class="showcase-intro">Những thẻ cấp LR trở lên xuất hiện tại đây. Ba vị trí sẽ tự động luân phiên để giới thiệu các thẻ hiếm trong kho.</p>
+        </div>
+        <div class="showcase-summary">
+          <span>THẺ ĐỦ ĐIỀU KIỆN · LR / EX / SP</span>
+          <strong><span id="showcaseCount">0</span> thẻ</strong>
+        </div>
+        <div class="showcase-stage">
+          <div class="showcase-track" id="showcaseTrack" aria-live="off"></div>
+        </div>
+        <p class="showcase-empty" id="showcaseStatus" aria-live="polite">Đang tải thẻ trưng bày…</p>
+      </section>
+    </section>
 
     <section class="app-page" id="page-upgrade" data-app-page="upgrade" hidden>
       <section class="upgrade-page-section">
@@ -499,6 +519,7 @@
   <script src="js/collection.js"></script>
   <script src="js/library.js"></script>
   <script src="js/upgrade.js"></script>
+  <script src="js/showcase.js"></script>
   <script src="js/detail.js"></script>
   <script src="js/leaderboard.js"></script>
   <script src="js/app.js"></script>

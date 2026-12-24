@@ -1,4 +1,4 @@
-/* showcase.css — Carousel trưng bày thẻ hiếm. */
+/* showcase.css — Carousel trưng bày thẻ hiếm, tối ưu chuyển động trên điện thoại. */
 .showcase-page-section{padding:30px 0 62px;min-height:55vh;}
 .showcase-heading{margin-bottom:12px;}
 .showcase-heading h2{font-family:var(--serif);font-size:clamp(27px,4vw,38px);margin:0 0 9px;}
@@ -9,13 +9,13 @@
 .showcase-track{position:relative;container-type:inline-size;width:100%;padding-bottom:18px;box-sizing:border-box;}
 .showcase-track:before{content:"";display:block;width:100%;aspect-ratio:1.35;}
 .showcase-track[hidden]{display:none!important;}
-/* Ba thẻ cùng tỷ lệ; thẻ trung tâm nằm phía trước và che một phần hai thẻ bên. */
-.showcase-card{position:absolute;top:14px;left:0;width:48%;aspect-ratio:.72;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;opacity:1;transform:scale(.9);transform-origin:center top;filter:brightness(.76) saturate(.82);transition:left .72s cubic-bezier(.2,.72,.2,1),width .72s cubic-bezier(.2,.72,.2,1),top .72s cubic-bezier(.2,.72,.2,1),transform .72s cubic-bezier(.2,.72,.2,1),opacity .55s ease,filter .72s ease,box-shadow .72s ease;cursor:default;}
-.showcase-card.showcase-slot-left{left:0;top:14px;transform:scale(.9);opacity:.86;filter:brightness(.78) saturate(.84);z-index:1;}
-.showcase-card.showcase-slot-center{left:24%;top:0;width:52%;transform:scale(1);opacity:1;filter:none;z-index:4;border-color:var(--rarity,#e7c58c);box-shadow:0 24px 50px #000b,0 0 24px #e7c58c25;}
-.showcase-card.showcase-slot-right{left:52%;top:14px;transform:scale(.9);opacity:.86;filter:brightness(.78) saturate(.84);z-index:1;}
-.showcase-card.showcase-exit-right{left:112%;top:14px;transform:scale(.82);opacity:0;filter:brightness(.7);pointer-events:none;z-index:0;}
-.showcase-card.showcase-enter-left{left:-60%;top:14px;transform:scale(.82);opacity:0;filter:brightness(.7);z-index:0;}
+/* Tất cả thẻ dùng cùng kích thước gốc; chỉ transform/opacity thay đổi khi luân phiên. */
+.showcase-card{position:absolute;top:0;left:24%;width:52%;aspect-ratio:.72;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;opacity:.86;transform:translate3d(0,14px,0) scale(.9);transform-origin:center top;transition:transform .68s cubic-bezier(.2,.72,.2,1),opacity .5s ease;will-change:transform,opacity;backface-visibility:hidden;cursor:default;}
+.showcase-card.showcase-slot-left{transform:translate3d(-50%,14px,0) scale(.9);opacity:.88;z-index:1;}
+.showcase-card.showcase-slot-center{transform:translate3d(0,0,0) scale(1);opacity:1;z-index:4;border-color:var(--rarity,#e7c58c);box-shadow:0 24px 50px #000b,0 0 24px #e7c58c25;}
+.showcase-card.showcase-slot-right{transform:translate3d(50%,14px,0) scale(.9);opacity:.88;z-index:1;}
+.showcase-card.showcase-exit-right{transform:translate3d(200%,14px,0) scale(.82);opacity:0;pointer-events:none;z-index:0;}
+.showcase-card.showcase-enter-left{transform:translate3d(-200%,14px,0) scale(.82);opacity:0;z-index:0;}
 .showcase-card .mini-art{flex:1 1 auto;height:auto;min-height:0;overflow:hidden;}
 .showcase-card .mini-art:before{display:none;}
 .showcase-card .mini-info{flex:0 0 auto;padding:clamp(8px,1.5cqw,15px) clamp(8px,1.7cqw,16px) clamp(9px,1.8cqw,17px);}
@@ -37,5 +37,5 @@
   .showcase-card .mini-upgrade-progress{font-size:9px;}
 }
 @media(prefers-reduced-motion:reduce){
-  .showcase-card{transition:none;}
+  .showcase-card{transition:none;will-change:auto;}
 }

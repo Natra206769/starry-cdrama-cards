@@ -128,3 +128,16 @@
   .showcase-card.showcase-exit-right{top:32%;}
   .showcase-card.showcase-enter-left{top:32%;}
 }
+
+
+/* Refined overlap: lower the featured card and let it cover more of both side cards. */
+.showcase-card.showcase-slot-center{left:22%;top:16%;width:56%;z-index:5;}
+.showcase-card.showcase-slot-left{left:1%;top:32%;width:43%;z-index:2;}
+.showcase-card.showcase-slot-right{left:56%;top:32%;width:43%;z-index:2;}
+.showcase-card.showcase-exit-right{top:32%;}
+.showcase-card.showcase-enter-left{top:32%;}
+@media(max-width:650px){
+  .showcase-card.showcase-slot-center{left:22%;top:16%;width:56%;}
+  .showcase-card.showcase-slot-left{left:0;top:32%;width:44%;}
+  .showcase-card.showcase-slot-right{left:56%;top:32%;width:44%;}
+}

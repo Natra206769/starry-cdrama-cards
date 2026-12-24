@@ -180,3 +180,6 @@
 .photo-crop-actions .primary-btn{min-width:0;padding:11px 18px;font-size:11px;}
 .photo-crop-actions .outline-btn{min-width:100px;}
 @media(max-width:650px){.photo-crop-shell{padding:16px;}.photo-crop-preview{width:min(100%,250px);}.photo-crop-actions button{min-height:42px;}}
+
+/* The SP form toggles whole form controls; hidden must override label display:flex. */
+.form-grid [hidden]{display:none!important;}

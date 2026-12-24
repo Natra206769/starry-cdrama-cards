@@ -39,3 +39,5 @@
 @media(prefers-reduced-motion:reduce){
   .showcase-card{transition:none;will-change:auto;}
 }
+
+.showcase-card .showcase-price{display:block;margin-top:6px;color:#ffd1ee;font-family:var(--serif);font-size:clamp(13px,2.2cqw,18px);font-weight:700;letter-spacing:.4px;text-shadow:0 0 14px #ff85d477;}

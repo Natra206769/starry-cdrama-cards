@@ -30,7 +30,7 @@ function validBirthYear(value){
 function formatUsdPrice(value){
   const price=Number(value);
   return Number.isFinite(price)&&price>0
-    ?new Intl.NumberFormat("de-DE",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(price)
+    ?new Intl.NumberFormat("de-DE",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(price)
     :"Chưa đặt giá";
 }
 function getCharacterRelations(card){

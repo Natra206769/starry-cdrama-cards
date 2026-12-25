@@ -6,6 +6,7 @@ const SHOWCASE_SECTIONS={
 const showcaseRotationTimers={rare:0,sp:0};
 const showcaseTransitionTimers={rare:0,sp:0};
 const showcaseVisibleCards={rare:[],sp:[]};
+const SHOWCASE_TRANSITION_MS=720;
 
 function getShowcasePool(sectionKey="rare"){
   const config=SHOWCASE_SECTIONS[sectionKey];if(!config)return [];
@@ -55,27 +56,48 @@ function chooseNextShowcaseCard(sectionKey){
   const candidates=getShowcasePool(sectionKey).filter(card=>!visibleIds.has(card.id));
   return candidates[Math.floor(Math.random()*candidates.length)]||null;
 }
-function advanceShowcase(sectionKey){
+async function advanceShowcase(sectionKey){
   const config=SHOWCASE_SECTIONS[sectionKey],page=$("page-showcase"),track=config?$(config.trackId):null,visible=showcaseVisibleCards[sectionKey];
   if(!config||!page||!page.classList.contains("active")||!track||!visible||visible.length!==3)return;
   if(document.visibilityState==="hidden"||track.dataset.rotating==="1")return;
   const pool=getShowcasePool(sectionKey);if(pool.length<3)return;
   track.dataset.rotating="1";
-  const [leftCard,centerCard,rightCard]=Array.from(track.children);if(!leftCard||!centerCard||!rightCard){track.dataset.rotating="0";return;}
+  const [leftCard,centerCard,rightCard]=Array.from(track.children);
+  if(!leftCard||!centerCard||!rightCard){track.dataset.rotating="0";return;}
   if(pool.length===3){
     leftCard.classList.remove("showcase-slot-left");leftCard.classList.add("showcase-slot-center");
     centerCard.classList.remove("showcase-slot-center");centerCard.classList.add("showcase-slot-right");
     rightCard.classList.remove("showcase-slot-right");rightCard.classList.add("showcase-slot-left");
-    showcaseTransitionTimers[sectionKey]=window.setTimeout(()=>{track.replaceChildren(rightCard,leftCard,centerCard);showcaseVisibleCards[sectionKey]=[visible[2],visible[0],visible[1]];track.dataset.rotating="0";showcaseTransitionTimers[sectionKey]=0;},760);
+    showcaseTransitionTimers[sectionKey]=window.setTimeout(()=>{
+      track.replaceChildren(rightCard,leftCard,centerCard);
+      showcaseVisibleCards[sectionKey]=[visible[2],visible[0],visible[1]];
+      track.dataset.rotating="0";showcaseTransitionTimers[sectionKey]=0;
+    },SHOWCASE_TRANSITION_MS+40);
     return;
   }
-  const next=chooseNextShowcaseCard(sectionKey);if(!next){track.dataset.rotating="0";return;}
+  const next=chooseNextShowcaseCard(sectionKey);
+  if(!next){track.dataset.rotating="0";return;}
+  const entering=buildShowcaseCard(next,"showcase-enter-left");
+  track.insertBefore(entering,leftCard);
+  const incomingPhoto=entering.querySelector(".mini-photo");
+  if(incomingPhoto&&typeof incomingPhoto.decode==="function"){
+    try{await incomingPhoto.decode();}catch(error){/* Keep the card's existing fallback behavior. */}
+  }
+  if(!track.isConnected||track.dataset.rotating!=="1"||!page.classList.contains("active")){
+    entering.remove();track.dataset.rotating="0";return;
+  }
   leftCard.classList.remove("showcase-slot-left");leftCard.classList.add("showcase-slot-center");
   centerCard.classList.remove("showcase-slot-center");centerCard.classList.add("showcase-slot-right");
   rightCard.classList.remove("showcase-slot-right");rightCard.classList.add("showcase-exit-right");
-  const entering=buildShowcaseCard(next,"showcase-enter-left");track.insertBefore(entering,leftCard);
-  window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{entering.classList.remove("showcase-enter-left");entering.classList.add("showcase-slot-left");}));
-  showcaseTransitionTimers[sectionKey]=window.setTimeout(()=>{rightCard.remove();showcaseVisibleCards[sectionKey]=[next,visible[0],visible[1]];track.dataset.rotating="0";showcaseTransitionTimers[sectionKey]=0;},760);
+  window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
+    entering.classList.remove("showcase-enter-left");
+    entering.classList.add("showcase-slot-left");
+  }));
+  showcaseTransitionTimers[sectionKey]=window.setTimeout(()=>{
+    rightCard.remove();
+    showcaseVisibleCards[sectionKey]=[next,visible[0],visible[1]];
+    track.dataset.rotating="0";showcaseTransitionTimers[sectionKey]=0;
+  },SHOWCASE_TRANSITION_MS+40);
 }
 function renderShowcaseSection(sectionKey){
   const config=SHOWCASE_SECTIONS[sectionKey];if(!config)return;

@@ -207,3 +207,15 @@
 @media(prefers-reduced-motion:reduce){
   .showcase-card{transition:none;will-change:auto;}
 }
+
+
+/* Update stacking order immediately when card roles change.
+   The incoming featured card must cover the outgoing featured card from frame one. */
+.showcase-card{
+  transition:transform .72s cubic-bezier(.22,.72,.2,1),opacity .72s ease,box-shadow .72s ease,z-index 0s linear;
+}
+.showcase-card.showcase-slot-center{z-index:5;}
+.showcase-card.showcase-slot-left,
+.showcase-card.showcase-slot-right{z-index:2;}
+.showcase-card.showcase-exit-right,
+.showcase-card.showcase-enter-left{z-index:0;}

@@ -7,7 +7,7 @@
     "dev:v14": "vite --config v14/vite.config.js",
     "build:v14": "vite build --config v14/vite.config.js",
     "preview:v14": "vite preview --config v14/vite.config.js",
-    "test:v14": "vitest run --config v14/vite.config.js"
+    "test:v14": "vitest run --config v14/vitest.config.js"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.8.2",

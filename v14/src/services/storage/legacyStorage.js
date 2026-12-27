@@ -64,4 +64,4 @@ export function createLegacyBackup({managerData,state,ticketState,uiPreferences}
   return {app:"Starry C-Drama Cards",version:5,createdAt:now.toISOString(),managerData,
     state:normalizePlayerState(state),uiPreferences:normalizeUiPreferences(uiPreferences),ticketState};
 }
-export {openLegacyDatabase};
+export {openLegacyDatabase,DATABASE,STORAGE_KEYS};

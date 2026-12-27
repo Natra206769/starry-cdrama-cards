@@ -5,10 +5,11 @@ import {
   ImagePlus, Layers, Save, Search, Settings, ShieldCheck, Sparkles, Star,
   Trash2, Upload, Users, X
 } from "lucide-react";
+import baseCharacters from "../data/baseCharacters.js";
 import {
   RARITY_INFO, STAR_UPGRADE_RULES, accrueHourlyTickets, attemptStarUpgrade,
   buildActorRankingData, buildSpecialRankingData, countExchangeableCopies,
-  exchangeDuplicates, formatUsdPrice, getUpgradeProgress, isGenericCollectionTitle,
+  composeManagerEntries, exchangeDuplicates, formatUsdPrice, getUpgradeProgress, isGenericCollectionTitle,
   isSpecialCard, makeInitials, movieCompletionSnapshot, normalizedSearchKey,
   normalizeManagerData, recordPityResult, rewardCompletedMovies, sortExchangeableCards,
   validateBackup, weightedDraw
@@ -228,7 +229,7 @@ function parseCsv(text){
   if(quoted)throw new Error("Tệp CSV có dấu ngoặc kép chưa đóng.");
   row.push(cell.trim());if(row.some(Boolean))rows.push(row);return rows;
 }
-function ManagerPage({cards,managerData,readFailed,onSave,onToggle,onDelete}){
+function ManagerPage({cards,managerEntries,managerData,readFailed,onSave,onToggle,onDelete}){
   const [form,setForm]=useState(EMPTY_FORM),[editing,setEditing]=useState(""),[query,setQuery]=useState("");
   const [photoFile,setPhotoFile]=useState(null),[feedback,setFeedback]=useState(""),[bulkText,setBulkText]=useState("");
   const update=(key,value)=>setForm(old=>({...old,[key]:value}));
@@ -237,12 +238,16 @@ function ManagerPage({cards,managerData,readFailed,onSave,onToggle,onDelete}){
     gender:card.gender||"other",birthYear:card.birthYear||"",rarity:card.rarity||"SR",priceUsd:card.priceUsd||"",photo:card.photo||""});setPhotoFile(null);window.scrollTo({top:0,behavior:"smooth"});};
   const save=async event=>{
     event.preventDefault();if(readFailed){setFeedback("Không đọc được IndexedDB; thao tác ghi đã bị khóa.");return;}
-    const name=form.name.trim(),sp=form.rarity==="SP",current=cards.find(card=>card.id===editing);
+    const name=form.name.trim(),sp=form.rarity==="SP",current=managerEntries.find(card=>card.id===editing);
     if(!name||(!sp&&!form.movie.trim())){setFeedback("Hãy nhập tên diễn viên và phim.");return;}
     if(sp&&(!form.chinese.trim()||!(Number(form.priceUsd)>0))){setFeedback("Thẻ SP cần tên tiếng Trung và giá USD lớn hơn 0.");return;}
     if(!editing&&!sp&&!form.photo.trim()&&!photoFile){setFeedback("Thẻ mới cần ảnh đại diện.");return;}
     let photo=form.photo.trim();
-    if(photoFile)photo=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(photoFile);});
+    if(photoFile){
+      if(photoFile.size>12*1024*1024){setFeedback("Ảnh gốc lớn hơn 12 MB. Hãy chọn ảnh nhỏ hơn.");return;}
+      if(!photoFile.type.startsWith("image/")){setFeedback("Tệp đã chọn không phải ảnh hợp lệ.");return;}
+      photo=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(photoFile);});
+    }
     const next=normalizeManagerData(managerData);next.custom=[...next.custom];next.overrides={...next.overrides};
     const info=RARITY_INFO[form.rarity],fields={name,chinese:form.chinese.trim(),movie:sp?"":form.movie.trim(),role:sp?"":form.role.trim(),
       gender:sp?(current?.gender||"other"):form.gender,birthYear:Number(form.birthYear)||null,rarity:form.rarity,
@@ -265,7 +270,7 @@ function ManagerPage({cards,managerData,readFailed,onSave,onToggle,onDelete}){
         birthYear:find("Năm sinh","Birth year"),photo:find("Ảnh URL","Photo URL")};
       if(map.name<0||map.birthYear<0)throw new Error("Thiếu cột Tên diễn viên hoặc Năm sinh.");
       const next=normalizeManagerData(managerData);next.custom=[...next.custom];
-      const seen=new Set(cards.map(c=>[normalizedSearchKey(c.name),normalizedSearchKey(c.movie),normalizedSearchKey(c.role),c.rarity].join("|")));
+      const seen=new Set(managerEntries.map(c=>[normalizedSearchKey(c.name),normalizedSearchKey(c.movie),normalizedSearchKey(c.role),c.rarity].join("|")));
       let added=0;
       for(const cells of rows.slice(1)){
         const get=k=>map[k]>=0?String(cells[map[k]]||"").trim():"",name=get("name"),movie=get("movie");
@@ -282,7 +287,7 @@ function ManagerPage({cards,managerData,readFailed,onSave,onToggle,onDelete}){
       else throw new Error("Lưu thất bại.");
     }catch(error){setFeedback(error.message);}
   };
-  const entries=cards.filter(card=>normalizedSearchKey([card.name,card.movie,card.rarity].join(" ")).includes(normalizedSearchKey(query)));
+  const entries=managerEntries.filter(card=>normalizedSearchKey([card.name,card.movie,card.rarity].join(" ")).includes(normalizedSearchKey(query)));
   return <div className="page-stack"><Heading kicker="CARD WORKSHOP" title="Quản lý thẻ" description="Thêm, sửa, ẩn, xóa và nhập thẻ hàng loạt."/>
     {readFailed&&<div className="warning-banner"><ShieldCheck size={18}/>Không đọc được IndexedDB V13. Chức năng ghi đã khóa để bảo vệ dữ liệu.</div>}
     <section className="manager-layout"><form className="panel manager-form" onSubmit={save}><div className="panel-heading"><div><span className="eyebrow">CARD EDITOR</span><h2>{editing?"Chỉnh sửa thẻ":"Thêm thẻ mới"}</h2></div><button className="icon-button" type="button" onClick={reset}><X/></button></div>
@@ -307,7 +312,7 @@ function ManagerPage({cards,managerData,readFailed,onSave,onToggle,onDelete}){
       <div className="manager-list">{entries.map(card=><div className="manager-row" key={card.id}><span className="manager-row-tier" style={{"--rarity":RARITY_INFO[card.rarity]?.color}}>{card.rarity}</span>
         <span className="manager-row-copy"><b>{card.name}</b><small>{card.movie||"Thẻ SP"} · {card.role}</small></span>
         <button className="text-button" onClick={()=>edit(card)} disabled={readFailed}>Sửa</button>
-        <button className="icon-button danger-icon" onClick={()=>onToggle(card.id)} title="Ẩn / hiện">◉</button>
+        <button className="icon-button danger-icon" onClick={()=>onToggle(card.id)} title={card._hidden?"Hiện thẻ":"Ẩn thẻ"} aria-label={card._hidden?"Hiện thẻ":"Ẩn thẻ"}>{card._hidden?"Hiện":"Ẩn"}</button>
         <button className="icon-button danger-icon" onClick={()=>{if(window.confirm("Xóa thẻ "+card.name+" khỏi danh mục?"))onDelete(card);}} title="Xóa"><Trash2 size={15}/></button>
       </div>)}</div></section>
   </div>;
@@ -365,6 +370,7 @@ function App(){
   const [page,setPage]=useState("home"),[selectedCard,setSelectedCard]=useState(null),[busy,setBusy]=useState(false);
   const [toast,setToast]=useState(""),[storageError,setStorageError]=useState("");
   const {cards,player,tickets,preferences,managerData,ready,dirtyLocal,dirtyManager,managerReadFailed}=game;
+  const managerEntries=useMemo(()=>composeManagerEntries(baseCharacters,managerData),[managerData]);
   const notify=useCallback(message=>{setToast(message);window.setTimeout(()=>setToast(""),2800);},[]);
   useEffect(()=>{
     let cancelled=false;
@@ -450,17 +456,27 @@ function App(){
     try{await writeLegacyManagerData(next);dispatch(setManagerData(next));return true;}
     catch(error){setStorageError(error.message);return false;}
   };
-  const onToggle=id=>{
-    const next=normalizeManagerData(managerData);
-    next.hidden=next.hidden.includes(id)?next.hidden.filter(item=>item!==id):[...next.hidden,id];
-    onManagerSave(next);
+  const prunePlayerCard=id=>{
+    const owned={...player.owned},cardProgress={...(player.cardProgress||{})};
+    delete owned[id];delete cardProgress[id];
+    dispatch(setPlayer({...player,owned,cardProgress,favorites:player.favorites.filter(item=>item!==id)}));
   };
-  const onDelete=card=>{
+  const onToggle=async id=>{
+    const wasHidden=managerData.hidden.includes(id);
+    const next=normalizeManagerData(managerData);
+    next.hidden=wasHidden?next.hidden.filter(item=>item!==id):[...next.hidden,id];
+    const saved=await onManagerSave(next);
+    if(saved&&!wasHidden)prunePlayerCard(id);
+  };
+  const onDelete=async card=>{
     const next=normalizeManagerData(managerData);
     if(next.custom.some(item=>item.id===card.id))next.custom=next.custom.filter(item=>item.id!==card.id);
     else next.deleted=[...new Set([...next.deleted,card.id])];
-    delete next.overrides[card.id];onManagerSave(next);
-    if(selectedCard?.id===card.id)setSelectedCard(null);
+    delete next.overrides[card.id];
+    if(await onManagerSave(next)){
+      prunePlayerCard(card.id);
+      if(selectedCard?.id===card.id)setSelectedCard(null);
+    }
   };
   const onRestore=async backup=>{
     if(managerReadFailed)return false;
@@ -492,7 +508,7 @@ function App(){
       {page==="showcase"&&<ShowcasePage cards={cards} onSelect={setSelectedCard}/>}
       {page==="upgrade"&&<UpgradePage cards={cards} player={player} onUpgrade={onUpgrade}/>}
       {page==="ranking"&&<RankingPage cards={cards} onSelect={setSelectedCard}/>}
-      {page==="manager"&&<ManagerPage cards={cards} managerData={managerData} readFailed={managerReadFailed} onSave={onManagerSave} onToggle={onToggle} onDelete={onDelete}/>}
+      {page==="manager"&&<ManagerPage cards={cards} managerEntries={managerEntries} managerData={managerData} readFailed={managerReadFailed} onSave={onManagerSave} onToggle={onToggle} onDelete={onDelete}/>}
       {page==="settings"&&<SettingsPage preferences={preferences} managerData={managerData} player={player} tickets={tickets} onPreferences={onPreferences} onRestore={onRestore} storageError={storageError}/>}
       {selectedCard&&<Detail card={selectedCard} player={player} onClose={()=>setSelectedCard(null)} onFavorite={onFavorite}/>}
       {toast&&<div className="toast-message" role="status">{toast}</div>}

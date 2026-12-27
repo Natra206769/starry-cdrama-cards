@@ -64,13 +64,20 @@ export function normalizeManagerData(saved){
     collectionPresets:Array.isArray(raw.collectionPresets)?raw.collectionPresets:[]
   };
 }
-export function composeCatalog(baseCards,managerData){
+export function composeManagerEntries(baseCards,managerData){
   const manager=normalizeManagerData(managerData),deleted=new Set(manager.deleted),hidden=new Set(manager.hidden);
-  const result=baseCards.filter(card=>!deleted.has(card.id)&&!hidden.has(card.id))
-    .map(card=>({...card,...(manager.overrides[card.id]||{})}));
   const baseIds=new Set(baseCards.map(card=>card.id));
-  for(const card of manager.custom)if(card&&card.id&&!baseIds.has(card.id)&&!deleted.has(card.id)&&!hidden.has(card.id))result.push({...card});
-  return result;
+  const entries=baseCards.filter(card=>!deleted.has(card.id)).map(card=>({
+    ...card,...(manager.overrides[card.id]||{}),_builtIn:true,_hidden:hidden.has(card.id)
+  }));
+  for(const card of manager.custom)if(card&&card.id&&!baseIds.has(card.id)&&!deleted.has(card.id)){
+    entries.push({...card,_builtIn:false,_hidden:false});
+  }
+  return entries;
+}
+export function composeCatalog(baseCards,managerData){
+  return composeManagerEntries(baseCards,managerData).filter(card=>!card._hidden)
+    .map(({_builtIn,_hidden,...card})=>card);
 }
 export function localDayKey(timestamp=Date.now()){
   const d=new Date(timestamp);
@@ -213,7 +220,7 @@ export function buildActorRankingData(catalog){
     actor.filmCount=actor.movies.size;
     actor.catalogCardPoints=actor.systemCards.reduce((sum,card)=>sum+rarityPoints(card),0);
     actor.cardCount=actor.systemCards.length;
-    actor.filmBonusPerFilm=actor.filmCount>=10?1:actor.filmCount>=5?.75:actor.filmCount>=3?.5:0;
+    actor.filmBonusPerFilm=actor.filmCount>=10?1:actor.filmCount>=5?0.75:actor.filmCount>=3?0.5:0;
     actor.beautyScore=actor.filmCount===1?actor.catalogCardPoints:actor.filmCount>1
       ?actor.catalogCardPoints/actor.filmCount+actor.filmCount*actor.filmBonusPerFilm:0;
     return actor;

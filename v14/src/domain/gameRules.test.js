@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {
   PITY_GUARANTEE_AFTER_MISSES,accrueHourlyTickets,attemptStarUpgrade,
-  buildActorRankingData,countExchangeableCopies,exchangeDuplicates,
+  buildActorRankingData,composeManagerEntries,countExchangeableCopies,exchangeDuplicates,
   getAvailableRarityWeights,getPityAdjustedRarityWeights,normalizeTicketState,
   recordPityResult,weightedDraw
 } from "./gameRules.js";
@@ -46,6 +46,13 @@ describe("V13 rules preserved by V14",()=>{
     const actor=buildActorRankingData([...cards,{...cards[0],id:"duplicate"}]).find(x=>x.name==="Diễn viên A");
     expect(actor.cardCount).toBe(3);expect(actor.filmCount).toBe(3);
     expect(actor.beautyScore).toBeCloseTo((3+5+8)/3+1.5);
+  });
+  it("keeps hidden built-in cards in the manager list but excludes them from play",()=>{
+    const manager={hidden:["a"],custom:[{id:"custom",name:"Tự thêm",rarity:"SR"}],deleted:["b"]};
+    const managerRows=composeManagerEntries(cards,manager);
+    expect(managerRows.find(card=>card.id==="a")._hidden).toBe(true);
+    expect(managerRows.some(card=>card.id==="b")).toBe(false);
+    expect(managerRows.some(card=>card.id==="custom")).toBe(true);
   });
   it("handles an empty draw pool safely",()=>expect(weightedDraw([],0)).toBeNull());
 });

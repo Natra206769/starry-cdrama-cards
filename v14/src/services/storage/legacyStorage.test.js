@@ -1,83 +1,30 @@
-import { describe, expect, it } from "vitest";
-import {
-  LEGACY_BACKUP_FORMAT,
-  LEGACY_INDEXED_DB_POLICY,
-  LEGACY_MANAGER_DATA_FIELDS,
-  LEGACY_STORAGE_KEYS,
-  readLegacyJson,
-  readLegacySnapshot
-} from "./legacyStorage.js";
-
-function createStorage(entries = {}) {
-  return {
-    getItem(key) {
-      return Object.hasOwn(entries, key) ? entries[key] : null;
-    }
-  };
-}
-
-describe("V13 storage compatibility boundary", () => {
-  it("keeps every discovered V13 storage identifier stable", () => {
-    expect(LEGACY_STORAGE_KEYS).toMatchObject({
-      playerState: "starry-cbiz-cards-v1",
-      ticketState: "starry-cdrama-ticket-state-v1",
-      uiPreferences: "starry-cdrama-ui-preferences-v1",
-      indexedDbName: "starry-cbiz-manager-db",
-      indexedDbVersion: 1,
-      indexedDbStore: "appData",
-      indexedDbManagerRecord: "managerData"
+import {describe,expect,it} from "vitest";
+import {DATABASE,STORAGE_KEYS,createLegacyBackup,readLegacyLocalData,writeLegacyLocalData} from "./legacyStorage.js";
+function fakeStorage(entries={}){return {values:{...entries},getItem(key){return Object.hasOwn(this.values,key)?this.values[key]:null;},setItem(key,value){this.values[key]=String(value);}};}
+describe("V13 persistence compatibility",()=>{
+  it("retains exact localStorage and IndexedDB identifiers",()=>{
+    expect(STORAGE_KEYS).toEqual({player:"starry-cbiz-cards-v1",tickets:"starry-cdrama-ticket-state-v1",preferences:"starry-cdrama-ui-preferences-v1"});
+    expect(DATABASE).toEqual({name:"starry-cbiz-manager-db",version:1,store:"appData",managerRecord:"managerData"});
+  });
+  it("loads V13 player, ticket and preference payloads",()=>{
+    const storage=fakeStorage({
+      [STORAGE_KEYS.player]:JSON.stringify({owned:{a:2},favorites:["a"]}),
+      [STORAGE_KEYS.tickets]:JSON.stringify({tickets:5,movieTickets:2,lastAccrualAt:1800000000000}),
+      [STORAGE_KEYS.preferences]:JSON.stringify({theme:"violet",density:"compact"})
     });
+    const snapshot=readLegacyLocalData(storage,1800000000000);
+    expect(snapshot.state.owned.a).toBe(2);expect(snapshot.ticketState.tickets).toBe(5);
+    expect(snapshot.ticketState.movieTickets).toBe(2);expect(snapshot.uiPreferences.theme).toBe("violet");
   });
-
-  it("describes the existing V13 JSON V5 backup envelope", () => {
-    expect(LEGACY_BACKUP_FORMAT.version).toBe(5);
-    expect(LEGACY_BACKUP_FORMAT.fields).toEqual([
-      "managerData", "state", "uiPreferences", "ticketState"
-    ]);
+  it("writes to original keys without renaming them",()=>{
+    const storage=fakeStorage();
+    expect(writeLegacyLocalData({state:{owned:{a:1}},ticketState:{tickets:4,movieTickets:0},uiPreferences:{theme:"classic",density:"comfortable"}},storage)).toBe(true);
+    expect(JSON.parse(storage.values[STORAGE_KEYS.player]).owned.a).toBe(1);
+    expect(JSON.parse(storage.values[STORAGE_KEYS.tickets]).tickets).toBe(4);
   });
-
-  it("records all manager data sections that must survive migration", () => {
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("custom");
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("overrides");
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("hidden");
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("deleted");
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("actorMetadata");
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("movieMetadata");
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("moviePreferences");
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("collectionPresets");
-    expect(LEGACY_MANAGER_DATA_FIELDS).toContain("raritySchemaVersion");
-  });
-
-  it("reads valid JSON without modifying the source storage", () => {
-    const storage = createStorage({
-      [LEGACY_STORAGE_KEYS.playerState]: JSON.stringify({ owned: { cardA: 2 } })
-    });
-    expect(readLegacyJson(LEGACY_STORAGE_KEYS.playerState, storage))
-      .toEqual({ owned: { cardA: 2 } });
-  });
-
-  it("returns null for missing or malformed values", () => {
-    const storage = createStorage({
-      [LEGACY_STORAGE_KEYS.playerState]: "{not-json"
-    });
-    expect(readLegacyJson("missing", storage)).toBeNull();
-    expect(readLegacyJson(LEGACY_STORAGE_KEYS.playerState, storage)).toBeNull();
-  });
-
-  it("returns a snapshot of all three localStorage payloads", () => {
-    const storage = createStorage({
-      [LEGACY_STORAGE_KEYS.playerState]: JSON.stringify({ favorites: ["cardA"] }),
-      [LEGACY_STORAGE_KEYS.ticketState]: JSON.stringify({ tickets: 4 }),
-      [LEGACY_STORAGE_KEYS.uiPreferences]: JSON.stringify({ theme: "violet" })
-    });
-    expect(readLegacySnapshot(storage)).toEqual({
-      playerState: { favorites: ["cardA"] },
-      ticketState: { tickets: 4 },
-      uiPreferences: { theme: "violet" }
-    });
-  });
-
-  it("keeps IndexedDB access explicitly disabled during inventory", () => {
-    expect(LEGACY_INDEXED_DB_POLICY).toBe("read-only-until-schema-audit");
+  it("exports the V5 envelope with its original four sections",()=>{
+    const backup=createLegacyBackup({managerData:{custom:[{id:"c"}]},state:{owned:{c:1}},ticketState:{tickets:10},uiPreferences:{theme:"classic"}},new Date("2026-12-27T00:00:00.000Z"));
+    expect(backup.version).toBe(5);
+    expect(Object.keys(backup)).toEqual(["app","version","createdAt","managerData","state","uiPreferences","ticketState"]);
   });
 });

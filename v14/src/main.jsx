@@ -1,18 +1,11 @@
 import React from "react";
-import { createRoot } from "react-dom/client";
-import { Provider } from "react-redux";
-import { BrowserRouter } from "react-router-dom";
-import { store } from "./app/store.js";
+import {createRoot} from "react-dom/client";
+import {Provider} from "react-redux";
+import {HashRouter} from "react-router-dom";
+import {store} from "./app/store.js";
 import App from "./app/App.jsx";
 import "./styles/tokens.css";
 import "./styles/global.css";
-
 createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <Provider store={store}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </Provider>
-  </React.StrictMode>
+  <React.StrictMode><Provider store={store}><HashRouter><App/></HashRouter></Provider></React.StrictMode>
 );

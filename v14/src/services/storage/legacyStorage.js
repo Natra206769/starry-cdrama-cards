@@ -1,68 +1,67 @@
-/**
- * Read-only compatibility boundary for the V13 browser storage.
- *
- * V13 uses localStorage for player progress, tickets, and UI preferences.
- * Custom cards and manager metadata live in one IndexedDB object store.
- * This module deliberately does not open, upgrade, clear, or write to V13.
- */
-export const LEGACY_STORAGE_KEYS = Object.freeze({
-  playerState: "starry-cbiz-cards-v1",
-  ticketState: "starry-cdrama-ticket-state-v1",
-  uiPreferences: "starry-cdrama-ui-preferences-v1",
-  indexedDbName: "starry-cbiz-manager-db",
-  indexedDbVersion: 1,
-  indexedDbStore: "appData",
-  indexedDbManagerRecord: "managerData"
-});
+import {
+  DATABASE, DEFAULT_MANAGER_DATA, DEFAULT_UI_PREFERENCES, STORAGE_KEYS,
+  normalizeManagerData, normalizePlayerState, normalizeTicketState, normalizeUiPreferences
+} from "../../domain/gameRules.js";
 
-export const LEGACY_BACKUP_FORMAT = Object.freeze({
-  app: "Starry C-Drama Cards",
-  version: 5,
-  fields: Object.freeze([
-    "managerData",
-    "state",
-    "uiPreferences",
-    "ticketState"
-  ])
-});
-
-export const LEGACY_MANAGER_DATA_FIELDS = Object.freeze([
-  "raritySchemaVersion",
-  "custom",
-  "overrides",
-  "hidden",
-  "deleted",
-  "actorMetadata",
-  "movieMetadata",
-  "moviePreferences",
-  "collectionPresets"
-]);
-
-export function readLegacyJson(key, storage = globalThis.localStorage) {
-  if (!storage) return null;
-  try {
-    const raw = storage.getItem(key);
-    return raw === null ? null : JSON.parse(raw);
-  } catch {
-    return null;
-  }
+function parseJson(storage,key){
+  try{const raw=storage?.getItem(key);return raw===null||raw===undefined?null:JSON.parse(raw);}catch{return null;}
 }
-
-export function readLegacySnapshot(storage = globalThis.localStorage) {
+function openLegacyDatabase(indexedDb=globalThis.indexedDB){
+  return new Promise((resolve,reject)=>{
+    if(!indexedDb){reject(new Error("Trình duyệt không hỗ trợ IndexedDB."));return;}
+    const request=indexedDb.open(DATABASE.name,DATABASE.version);
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains(DATABASE.store))db.createObjectStore(DATABASE.store);
+    };
+    request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>db.close();resolve(db);};
+    request.onerror=()=>reject(request.error||new Error("Không mở được kho dữ liệu."));
+    request.onblocked=()=>reject(new Error("Kho dữ liệu đang bị khóa bởi tab khác."));
+  });
+}
+export async function readLegacyManagerData(indexedDb=globalThis.indexedDB){
+  const db=await openLegacyDatabase(indexedDb);
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction(DATABASE.store,"readonly");
+      const request=tx.objectStore(DATABASE.store).get(DATABASE.managerRecord);
+      request.onsuccess=()=>resolve(normalizeManagerData(request.result||DEFAULT_MANAGER_DATA));
+      request.onerror=()=>reject(request.error||new Error("Không đọc được dữ liệu thẻ."));
+      tx.onabort=()=>reject(tx.error||new Error("Không thể đọc kho dữ liệu."));
+    });
+  }finally{db.close();}
+}
+export async function writeLegacyManagerData(managerData,indexedDb=globalThis.indexedDB){
+  const db=await openLegacyDatabase(indexedDb);
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(DATABASE.store,"readwrite");
+      tx.objectStore(DATABASE.store).put(managerData,DATABASE.managerRecord);
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error||new Error("Không thể lưu dữ liệu thẻ."));
+      tx.onabort=()=>reject(tx.error||new Error("Thao tác lưu dữ liệu đã bị hủy."));
+    });
+    return true;
+  }finally{db.close();}
+}
+export function readLegacyLocalData(storage=globalThis.localStorage,now=Date.now()){
   return {
-    playerState: readLegacyJson(LEGACY_STORAGE_KEYS.playerState, storage),
-    ticketState: readLegacyJson(LEGACY_STORAGE_KEYS.ticketState, storage),
-    uiPreferences: readLegacyJson(LEGACY_STORAGE_KEYS.uiPreferences, storage)
+    state:normalizePlayerState(parseJson(storage,STORAGE_KEYS.player)),
+    ticketState:normalizeTicketState(parseJson(storage,STORAGE_KEYS.tickets),now),
+    uiPreferences:normalizeUiPreferences(parseJson(storage,STORAGE_KEYS.preferences)||DEFAULT_UI_PREFERENCES)
   };
 }
-
-/**
- * V13 IndexedDB schema observed in js/storage.js:
- * database starry-cbiz-manager-db, version 1, object store appData,
- * no explicit keyPath; manager data is stored under key "managerData".
- *
- * Keep access disabled until a dedicated, read-only IndexedDB adapter and
- * migration tests are implemented. Never call indexedDB.open(name, higherVersion)
- * during discovery because that could trigger an upgrade.
- */
-export const LEGACY_INDEXED_DB_POLICY = "read-only-until-schema-audit";
+export function writeLegacyLocalData({state,ticketState,uiPreferences},storage=globalThis.localStorage){
+  if(!storage)return false;
+  try{
+    storage.setItem(STORAGE_KEYS.player,JSON.stringify(normalizePlayerState(state)));
+    storage.setItem(STORAGE_KEYS.tickets,JSON.stringify(ticketState));
+    storage.setItem(STORAGE_KEYS.preferences,JSON.stringify(normalizeUiPreferences(uiPreferences)));
+    return true;
+  }catch(error){console.error("Không thể lưu dữ liệu game:",error);return false;}
+}
+export function createLegacyBackup({managerData,state,ticketState,uiPreferences},now=new Date()){
+  return {app:"Starry C-Drama Cards",version:5,createdAt:now.toISOString(),managerData,
+    state:normalizePlayerState(state),uiPreferences:normalizeUiPreferences(uiPreferences),ticketState};
+}
+export {openLegacyDatabase};

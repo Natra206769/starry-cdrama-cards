@@ -2,6 +2,7 @@ import {describe,expect,it} from "vitest";
 import {
   PITY_GUARANTEE_AFTER_MISSES,accrueHourlyTickets,attemptStarUpgrade,
   buildActorRankingData,composeManagerEntries,countExchangeableCopies,exchangeDuplicates,
+  normalizeManagerData,
   getAvailableRarityWeights,getPityAdjustedRarityWeights,normalizeTicketState,
   recordPityResult,weightedDraw
 } from "./gameRules.js";
@@ -46,6 +47,22 @@ describe("V13 rules preserved by V14",()=>{
     const actor=buildActorRankingData([...cards,{...cards[0],id:"duplicate"}]).find(x=>x.name==="Diễn viên A");
     expect(actor.cardCount).toBe(3);expect(actor.filmCount).toBe(3);
     expect(actor.beautyScore).toBeCloseTo((3+5+8)/3+1.5);
+  });
+  it("migrates old rarity schemas using the same V13 tier mapping",()=>{
+    const schemaOne=normalizeManagerData({
+      raritySchemaVersion:1,
+      custom:[{id:"old-sp",rarity:"SP"},{id:"old-plus",rarity:"SSR+"},{id:"old-n",rarity:"N"}],
+      overrides:{legacy:{id:"legacy",rarity:"UR"}}
+    });
+    expect(schemaOne.raritySchemaVersion).toBe(3);
+    expect(schemaOne.custom.map(card=>card.rarity)).toEqual(["EX","UR","R"]);
+    expect(schemaOne.overrides.legacy.rarity).toBe("LR");
+  });
+  it("only maps MR to EX for rarity schema version 2",()=>{
+    const data=normalizeManagerData({
+      raritySchemaVersion:2,custom:[{id:"sp",rarity:"SP"},{id:"mr",rarity:"MR"}]
+    });
+    expect(data.custom.map(card=>card.rarity)).toEqual(["SP","EX"]);
   });
   it("keeps hidden built-in cards in the manager list but excludes them from play",()=>{
     const manager={hidden:["a"],custom:[{id:"custom",name:"Tự thêm",rarity:"SR"}],deleted:["b"]};

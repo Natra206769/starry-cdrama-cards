@@ -53,10 +53,30 @@ export function normalizePlayerState(saved){
 }
 export function normalizeManagerData(saved){
   const raw=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{};
+  const fromRaritySchemaVersion=Number(raw.raritySchemaVersion||0);
+  const legacyRarityMap=fromRaritySchemaVersion<2
+    ?{"SSR+":"UR",UR:"LR",SP:"EX",MR:"EX"}
+    :{MR:"EX"};
+  const normalizeManagedCard=card=>{
+    const clean={...(card&&typeof card==="object"?card:{})};
+    if(fromRaritySchemaVersion<3){
+      const migrated=legacyRarityMap[String(clean.rarity||"").toUpperCase()];
+      if(migrated)clean.rarity=migrated;
+    }
+    if(String(clean.rarity||"").toUpperCase()==="N")clean.rarity="R";
+    delete clean.costume;delete clean.quote;delete clean.style;
+    const year=Number(clean.birthYear);
+    clean.birthYear=Number.isInteger(year)&&year>=1900&&year<=new Date().getFullYear()?year:null;
+    const price=Number(clean.priceUsd);
+    clean.priceUsd=Number.isFinite(price)&&price>0?Math.round(price*100)/100:null;
+    return clean;
+  };
+  const rawOverrides=raw.overrides&&typeof raw.overrides==="object"&&!Array.isArray(raw.overrides)?raw.overrides:{};
   return {
     ...DEFAULT_MANAGER_DATA,...raw,
-    custom:Array.isArray(raw.custom)?raw.custom:[],
-    overrides:raw.overrides&&typeof raw.overrides==="object"&&!Array.isArray(raw.overrides)?raw.overrides:{},
+    raritySchemaVersion:3,
+    custom:Array.isArray(raw.custom)?raw.custom.map(normalizeManagedCard):[],
+    overrides:Object.fromEntries(Object.entries(rawOverrides).map(([id,card])=>[id,normalizeManagedCard(card)])),
     hidden:Array.isArray(raw.hidden)?raw.hidden:[],deleted:Array.isArray(raw.deleted)?raw.deleted:[],
     actorMetadata:raw.actorMetadata&&typeof raw.actorMetadata==="object"&&!Array.isArray(raw.actorMetadata)?raw.actorMetadata:{},
     movieMetadata:raw.movieMetadata&&typeof raw.movieMetadata==="object"&&!Array.isArray(raw.movieMetadata)?raw.movieMetadata:{},

@@ -21,15 +21,22 @@ function openLegacyDatabase(indexedDb=globalThis.indexedDB){
 }
 export async function readLegacyManagerData(indexedDb=globalThis.indexedDB){
   const db=await openLegacyDatabase(indexedDb);
+  let saved;
   try{
-    return await new Promise((resolve,reject)=>{
+    saved=await new Promise((resolve,reject)=>{
       const tx=db.transaction(DATABASE.store,"readonly");
       const request=tx.objectStore(DATABASE.store).get(DATABASE.managerRecord);
-      request.onsuccess=()=>resolve(normalizeManagerData(request.result||DEFAULT_MANAGER_DATA));
+      request.onsuccess=()=>resolve(request.result);
       request.onerror=()=>reject(request.error||new Error("Không đọc được dữ liệu thẻ."));
       tx.onabort=()=>reject(tx.error||new Error("Không thể đọc kho dữ liệu."));
     });
   }finally{db.close();}
+  const normalized=normalizeManagerData(saved||DEFAULT_MANAGER_DATA);
+  if(saved&&typeof saved==="object"&&JSON.stringify(normalized)!==JSON.stringify(saved)){
+    try{await writeLegacyManagerData(normalized,indexedDb);}
+    catch(error){console.warn("Không thể lưu chuẩn hóa dữ liệu thẻ:",error);}
+  }
+  return normalized;
 }
 export async function writeLegacyManagerData(managerData,indexedDb=globalThis.indexedDB){
   const db=await openLegacyDatabase(indexedDb);

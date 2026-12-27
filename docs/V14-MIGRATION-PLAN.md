@@ -20,7 +20,7 @@ The production \`main\` branch and its root V13 entry point are not modified.
 - IndexedDB remains version 1 and uses the existing \`appData\` store and \`managerData\` record.
 - If IndexedDB cannot be read, card writes are disabled rather than writing an empty manager record.
 - Existing IDs and photo fields are retained. Built-in cards merge with saved overrides; custom cards remain in their existing record.
-- No rarity-schema migration is triggered during initial load.
+- Legacy rarity normalization follows V13's schema-version mapping and is persisted using the existing IndexedDB version and record; no database upgrade is performed.
 - Backup restore requires explicit confirmation.
 
 ## Known compatibility gaps before production promotion

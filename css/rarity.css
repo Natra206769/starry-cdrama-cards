@@ -69,18 +69,6 @@
 
 
 
-/* Mobile tap-target separation for the two draw actions. */
-.open-actions {
-  gap: 16px;
-}
-.open-actions .primary-btn,
-.open-actions .three-card-btn {
-  position: relative;
-  z-index: 1;
-  min-height: 54px;
-  touch-action: manipulation;
-}
-
 /* V7.4 — ten-card pull, portrait-first layout and unmistakably different rarity treatments. */
 .open-actions{display:grid;gap:10px;width:min(100%,292px);position:relative;z-index:2}
 .open-actions .primary-btn{width:100%;min-width:0;min-height:48px;padding:12px 14px}
@@ -460,3 +448,15 @@
 .character-card.rarity-r .card-art::before,
 .character-card.rarity-sr .card-art::before,
 .character-card.rarity-n .card-art::before{display:none!important;content:none!important;}
+
+/* Mobile tap-target separation for the two draw actions. */
+.open-actions {
+  gap: 16px;
+}
+.open-actions .primary-btn,
+.open-actions .three-card-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 54px;
+  touch-action: manipulation;
+}

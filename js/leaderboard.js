@@ -130,6 +130,12 @@ function makeSPPriceEntry(card,rank,podium=false){
   const badge=document.createElement("span");badge.className="leaderboard-rank-badge";badge.textContent=rank===1?"✧ "+rank:String(rank).padStart(2,"0");
   const avatar=makeLeaderboardAvatar({name:card.name,systemCards:[card]});
   avatar.classList.add("leaderboard-avatar-zoom");
+  const avatarImage=avatar.querySelector("img");
+  if(avatarImage){
+    avatarImage.tabIndex=0;avatarImage.setAttribute("role","button");avatarImage.setAttribute("aria-label","Xem ảnh thẻ SP "+card.name);avatarImage.title="Nhấn để xem ảnh";
+    avatarImage.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openLeaderboardImagePreview(avatarImage,{name:card.name});});
+    avatarImage.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();openLeaderboardImagePreview(avatarImage,{name:card.name});}});
+  }
   const identity=document.createElement("div");identity.className="leaderboard-identity";
   const name=document.createElement("strong");name.textContent=card.name;
   const meta=document.createElement("small");meta.textContent=[card.chinese,card.birthYear?String(card.birthYear):"Năm sinh chưa cập nhật"].filter(Boolean).join(" · ");

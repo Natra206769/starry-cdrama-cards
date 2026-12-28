@@ -78,6 +78,22 @@ function makeLeaderboardAvatar(item){
   return avatar;
 }
 function leaderboardOpenEntry(item){const firstCard=(item.systemCards||item.cards||[])[0];openActorProfile(firstCard||item.name);}
+function openLeaderboardImagePreview(image,item){
+  if(!image?.currentSrc&&!image?.src)return;
+  let dialog=document.getElementById("leaderboardImagePreview");
+  if(!dialog){
+    dialog=document.createElement("dialog");dialog.id="leaderboardImagePreview";
+    dialog.style.cssText="border:1px solid rgba(205,185,255,.28);border-radius:18px;padding:14px;background:rgba(12,14,27,.97);color:#fff;max-width:min(92vw,760px);max-height:92dvh;overflow:visible;box-shadow:0 24px 90px rgba(0,0,0,.72);";
+    const close=document.createElement("button");close.type="button";close.textContent="✕";close.setAttribute("aria-label","Đóng ảnh");
+    close.style.cssText="position:absolute;right:8px;top:8px;z-index:2;width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(10,12,22,.8);color:#fff;font-size:18px;cursor:pointer;";
+    const preview=document.createElement("img");preview.id="leaderboardImagePreviewContent";preview.alt="";preview.style.cssText="display:block;max-width:calc(92vw - 28px);max-height:calc(88dvh - 28px);width:auto;height:auto;object-fit:contain;border-radius:10px;";
+    close.addEventListener("click",()=>dialog.close());dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+    dialog.append(close,preview);dialog.addEventListener("close",()=>{preview.removeAttribute("src");});document.body.appendChild(dialog);
+  }
+  const preview=dialog.querySelector("#leaderboardImagePreviewContent");
+  preview.alt="Ảnh diễn viên "+item.name;preview.src=image.currentSrc||image.src;
+  if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");
+}
 function makeLeaderboardEntry(item,rank,podium=false){
   const element=document.createElement(podium?"article":"li");
   element.className="leaderboard-entry rank-"+rank+(podium?" is-podium":"")+(rank>=4&&rank<=10?" is-top-ten":"");
@@ -86,9 +102,13 @@ function makeLeaderboardEntry(item,rank,podium=false){
   element.title="Nhấn để mở hồ sơ diễn viên";
   const badge=document.createElement("span");badge.className="leaderboard-rank-badge";badge.textContent=rank===1?"♛ "+rank:String(rank).padStart(2,"0");
   const avatar=makeLeaderboardAvatar(item);
-  avatar.classList.add("leaderboard-avatar-zoom");avatar.tabIndex=0;avatar.setAttribute("role","button");avatar.setAttribute("aria-label","Mở tất cả phiên bản thẻ của "+item.name);avatar.title="Nhấn để xem tất cả phiên bản thẻ";
-  avatar.addEventListener("click",event=>{event.stopPropagation();leaderboardOpenEntry(item);});
-  avatar.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();leaderboardOpenEntry(item);}});
+  avatar.classList.add("leaderboard-avatar-zoom");
+  const avatarImage=avatar.querySelector("img");
+  if(avatarImage){
+    avatarImage.tabIndex=0;avatarImage.setAttribute("role","button");avatarImage.setAttribute("aria-label","Xem ảnh "+item.name);avatarImage.title="Nhấn để xem ảnh";
+    avatarImage.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openLeaderboardImagePreview(avatarImage,item);});
+    avatarImage.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.stopPropagation();openLeaderboardImagePreview(avatarImage,item);}});
+  }
   const identity=document.createElement("div");identity.className="leaderboard-identity";
   const name=document.createElement("strong");name.textContent=item.name;
   const meta=document.createElement("small");meta.textContent=item.birthYear?String(item.birthYear):"Năm sinh chưa cập nhật";
